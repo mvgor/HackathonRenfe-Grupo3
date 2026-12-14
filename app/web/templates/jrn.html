@@ -28,7 +28,7 @@
     <div class="stat"><span class="lbl">Retraso en salida</span>
       <span class="big {{ dcls }}">{% if dcls == 'stale' %}{{ m.icon('hourglass') }}{% elif dcls == 'unk' %}{{ m.icon('help') }}{% elif dcls == 'late' %}{{ m.icon('alert') }}{% else %}{{ m.icon('check') }}{% endif %}{{ dt }}</span></div>
     {% for lbl, tv in (('Vía origen', summary.departure_track_text), ('Vía destino', summary.arrival_track_text)) %}
-    {% set tc = 'stale' if tv == 'Caducada' else ('unpub' if tv in ('No publicada', 'No disponible (fuente bloqueada)') else ('unk' if tv == '—' else '')) %}
+    {% set tc = 'stale' if tv == 'Caducada' else ('unpub' if tv in ('No publicada', 'Pendiente de integración con Adif') else ('unk' if tv == '—' else '')) %}
     <div class="stat"><span class="lbl">{{ lbl }}</span>
       <span class="big {{ tc }}">{% if tc == 'stale' %}{{ m.icon('hourglass') }}{% elif tc == 'unpub' %}{{ m.icon('minus') }}{% elif tc == 'unk' %}{{ m.icon('help') }}{% endif %}{{ 'Sin datos' if tv == '—' else tv }}</span></div>
     {% endfor %}

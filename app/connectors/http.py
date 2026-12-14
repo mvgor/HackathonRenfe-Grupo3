@@ -11,12 +11,12 @@ MAX_BYTES = 5 * 1024 * 1024
 MAX_REDIRECTS = 3
 #: User-Agent genérico, sin datos personales ni de contacto.
 USER_AGENT = "renfe-contigo-crm-beta/0.1"
-ADIF_BLOCKED_CODE = "ADIF_ACCESS_DENIED_403"
+ADIF_PENDING_CODE = "ADIF_CHANNEL_PENDING"
 
 
-def adif_blocked_transport(scope: SourceScope):
-    """Adif deniega el acceso automatizado (403 verificado): no se consulta ni se sortea."""
-    return FetchStatus.BLOCKED, None, ADIF_BLOCKED_CODE, 403
+def adif_pending_transport(scope: SourceScope):
+    """La integración con Adif necesita un canal autorizado: hasta tenerlo no se consulta."""
+    return FetchStatus.BLOCKED, None, ADIF_PENDING_CODE, None
 
 
 def make_http_transport(url: str, allowed_hosts: set[str]):

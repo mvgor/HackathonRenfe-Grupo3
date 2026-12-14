@@ -67,8 +67,9 @@ uvicorn app.main:app --env-file live.env
 Al arrancar: descarga (o reutiliza, caché de 24 h en `var/cache/gtfs.zip`) el GTFS, crea
 las estaciones, carga el seed por `ingest_booking` y lanza un sondeo cada
 `TRIP_UPDATE_POLL_SECONDS` (mín. 30 s), una petición por feed y solo si hay viajes dentro
-de su ventana (24 h antes de la salida a 30 min tras la llegada). Adif queda bloqueada
-(403): las vías se muestran como «No disponible (fuente bloqueada)».
+de su ventana (24 h antes de la salida a 30 min tras la llegada). Las vías llegarán por un
+canal autorizado con Adif (fase 2): hasta entonces se muestran como «Pendiente de integración con Adif»
+y nunca se inventan.
 Cargar el seed a mano: `python -m app.seed [ruta.json]` (idempotente).
 
 ## Pruebas
@@ -85,7 +86,7 @@ Hay una prueba de humo por módulo. El guion completo se ha comprobado a mano de
 |---|---|
 | Demo DEMO-01 con datos sintéticos | Funciona |
 | Fuentes reales de Renfe (GTFS, posiciones, horarios, avisos) | Modo live activo y probado contra la red |
-| Tablero real de Adif | Bloqueado: Adif deniega el acceso automatizado (403) |
+| Vías y andenes (Adif) | Fase 2: pendiente de un canal autorizado con Adif. Probado con datos de ejemplo en la demo |
 | Llamadas reales (TALKINGbits) | Fuera de la beta; el backend las rechaza |
 
 ## Marca

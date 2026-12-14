@@ -90,10 +90,11 @@ def _token_hash(token: str) -> str:
 
 
 def ensure_users(session: Session) -> None:
-    """Si no hay usuarios, crea `demo` (admin) y un token de servicio aleatorios."""
+    """Si no hay usuarios, crea `demo` (admin) y un token de servicio aleatorio."""
     if session.scalar(select(func.count()).select_from(User)):
         return
-    password = secrets.token_urlsafe(12)
+    # Demo (datos sintéticos, sin red): acceso fijo demo/demo. En live, contraseña aleatoria.
+    password = "demo" if get_settings().mode is Mode.DEMO else secrets.token_urlsafe(12)
     token = "crm_" + secrets.token_urlsafe(32)
     session.add(User(username="demo", password_hash=hash_password(password), role=Role.ADMIN))
     session.add(

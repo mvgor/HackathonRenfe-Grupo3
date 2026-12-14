@@ -183,7 +183,7 @@ def track_blocked(settings: Settings | None = None) -> bool:
     return s.mode is Mode.LIVE and not s.adif_live_enabled
 
 
-TRACK_BLOCKED_TEXT = "No disponible (fuente bloqueada)"
+TRACK_BLOCKED_TEXT = "Pendiente de integración con Adif"
 
 
 def temporal_of(session: Session | None, j: Journey, now, settings: Settings | None = None):
@@ -219,7 +219,7 @@ def snap_summary(j: Journey, session: Session | None = None, now=None,
             "Caducada" if q == "STALE" else out[key] if out[key] is not None else "No publicada"
         ) if facts else "—"
         if out[key] is None and track_blocked(settings):
-            out[key + "_text"] = TRACK_BLOCKED_TEXT  # Adif bloqueada: nunca una vía inventada
+            out[key + "_text"] = TRACK_BLOCKED_TEXT  # sin canal con Adif: nunca una vía inventada
     out["temporal"] = temporal_of(session, j, now, settings)
     return out
 

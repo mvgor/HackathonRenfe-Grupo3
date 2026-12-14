@@ -334,7 +334,7 @@ def run_cycle(session, adapters, *, clock, settings) -> dict[str, Any]:
         src = SourceId(adapter.source_id)
         scopes = adif_scopes if src is SourceId.ADIF_STATION_BOARD else [SourceScope(src)]
         if src is SourceId.ADIF_STATION_BOARD and live and not settings.adif_live_enabled:
-            scopes = [SourceScope(src)]  # bloqueada: un único registro por ciclo, sin red
+            scopes = [SourceScope(src)]  # sin acceso: un único registro por ciclo, sin red
         for scope in scopes:
             result = _fetch(adapter, scope, now)
             fetch = SourceFetch(

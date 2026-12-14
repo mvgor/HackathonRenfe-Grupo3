@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renfe Contigo · Tu viaje, contado por voz</title>
+<link rel="icon" href="demo/static/brand/isotipo.svg" type="image/svg+xml">
+<style>
+  :root { --morado:#5B064B; --oscuro:#3A0430; --magenta:#A6197C; --rosa:#F3C4E8; --tinta:#1F0F1C; --suave:#F6EEF4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:18px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; color:var(--tinta); background:#fff; }
+  a { color:var(--magenta); }
+  .aviso { background:var(--oscuro); color:#fff; font-size:14px; font-weight:600; text-align:center; padding:8px 16px; }
+  header { background:var(--morado); color:#fff; padding:56px 24px 64px; }
+  .ancho { max-width:1040px; margin:0 auto; }
+  .logo { height:34px; filter:brightness(0) invert(1); }
+  .sobre { letter-spacing:.14em; font-size:13px; font-weight:700; color:var(--rosa); margin:40px 0 8px; }
+  h1 { font-size:clamp(40px,7vw,68px); line-height:1.05; margin:0; }
+  .lema { font-size:clamp(20px,3vw,28px); font-style:italic; color:var(--rosa); margin:12px 0 28px; }
+  .botones { display:flex; flex-wrap:wrap; gap:12px; }
+  .boton { display:inline-block; padding:14px 22px; border-radius:10px; font-weight:700; text-decoration:none; border:2px solid #fff; color:#fff; }
+  .boton.principal { background:#fff; color:var(--morado); }
+  .boton:focus-visible, a:focus-visible { outline:3px solid #FFD54A; outline-offset:3px; }
+  main section { padding:48px 24px; }
+  main section:nth-child(even) { background:var(--suave); }
+  h2 { color:var(--morado); font-size:30px; margin:0 0 16px; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .tarjeta { background:#fff; border-radius:14px; padding:22px; box-shadow:0 1px 4px rgba(58,4,48,.12); }
+  section:nth-child(odd) .tarjeta { background:var(--suave); box-shadow:none; }
+  .cifra { font-size:40px; font-weight:800; color:var(--magenta); line-height:1.1; }
+  .acceso { border:2px dashed var(--magenta); border-radius:14px; padding:20px 24px; background:#fff; }
+  .acceso code { font-size:22px; font-weight:700; color:var(--morado); background:var(--suave); padding:2px 10px; border-radius:6px; }
+  footer { padding:28px 24px; font-size:14px; color:#6B5A68; }
+</style>
+</head>
+<body>
+<div class="aviso" role="note">Prototipo de hackathon (Grupo 3 · Reto 3). No es un servicio oficial de Renfe. Viajeros y datos personales ficticios.</div>
+<header>
+  <div class="ancho">
+    <img class="logo" src="demo/static/brand/logo.svg" alt="Renfe">
+    <p class="sobre">GRUPO 3 · RETO 3 · ACCESIBILIDAD E INCLUSIÓN DIGITAL</p>
+    <h1>Renfe Contigo</h1>
+    <p class="lema">Tu viaje, contado por voz</p>
+    <div class="botones">
+      <a class="boton principal" href="demo/login.html">Entrar en la demo del CRM</a>
+      <a class="boton" href="video/como-funciona.html">Cómo funciona, en 30 segundos</a>
+      <a class="boton" href="https://github.com/mvgor/HackathonRenfe-Grupo3">Código en GitHub</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="ancho">
+      <h2>Acceso a la demo</h2>
+      <div class="acceso">
+        <p style="margin:0 0 8px">Usuario: <code>demo</code> &nbsp; Contraseña: <code>demo</code></p>
+        <p style="margin:0">Es una copia de solo lectura del CRM con el recorrido de ejemplo ya terminado: retraso, aviso de vía, cambio de vía urgente y llamadas al viajero. <a href="demo/login.html">Entrar</a>.</p>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="ancho">
+      <h2>El aviso llega. No todos pueden leerlo</h2>
+      <p>Renfe avisa de retrasos y cambios por la app, por WhatsApp y en los paneles. Para una persona ciega, con baja visión o con poca soltura digital, ese aviso llega tarde o no llega. La asistencia en estación funciona, pero empieza y termina en la estación.</p>
+      <p><strong>Renfe Contigo llama por teléfono al viajero</strong> y le cuenta lo que pasa con su tren: una hora antes de salir, si algo cambia y antes de llegar. No es una grabación: se le puede preguntar. Y nunca inventa un dato.</p>
+    </div>
+  </section>
+  <section>
+    <div class="ancho">
+      <h2>En cifras</h2>
+      <div class="rejilla">
+        <div class="tarjeta"><div class="cifra">793.284</div>asistencias en estación en 2024. Todas terminan en el andén.</div>
+        <div class="tarjeta"><div class="cifra">2 € → 0,15 €</div>por llamada de 5 minutos: una persona frente al agente (estimación).</div>
+        <div class="tarjeta"><div class="cifra">100</div>llamadas a la vez atiende hoy el centro de atención. Un tren lleva más de 300 viajeros.</div>
+        <div class="tarjeta"><div class="cifra">30 s</div>cada cuánto se actualizan los datos abiertos de Renfe que sigue el sistema.</div>
+      </div>
+      <p style="font-size:14px;color:#6B5A68;margin-top:16px">Fuentes: Adif Acerca (cierre de 2024) y datos del centro de atención facilitados por Renfe en el hackathon. El coste del agente es una estimación del coste de IA con precios públicos.</p>
+    </div>
+  </section>
+  <section>
+    <div class="ancho">
+      <h2>Qué hay construido</h2>
+      <div class="rejilla">
+        <div class="tarjeta"><strong>CRM web</strong><br>Viajeros, viajes y comunicaciones, con la fuente y la hora de cada dato.</div>
+        <div class="tarjeta"><strong>Datos reales de Renfe</strong><br>Horarios, posición del tren y retrasos, en tiempo real.</div>
+        <div class="tarjeta"><strong>Avisos sin repetir</strong><br>Detecta el cambio, decide si es urgente y avisa una sola vez.</div>
+        <div class="tarjeta"><strong>Fase 2</strong><br>Vías por un canal autorizado con Adif y llamadas reales en un piloto.</div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="ancho">Renfe Contigo · Grupo 3 · Hackathon Renfe, diciembre de 2026. El logotipo de Renfe es marca de su titular y se usa solo para identificar el reto.</div></footer>
+</body>
+</html>

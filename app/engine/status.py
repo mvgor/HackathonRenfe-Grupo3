@@ -15,9 +15,9 @@ MONITORED = (SourceId.RENFE_POSITIONS, SourceId.RENFE_TRIP_UPDATES, SourceId.REN
              SourceId.ADIF_STATION_BOARD)
 OK_FETCH = (FetchStatus.OK, FetchStatus.EMPTY_VALID, FetchStatus.NOT_MODIFIED)
 STATUS_ES = {"OK": "Operativa", "DEGRADED": "Degradada", "STALE": "Caducada",
-             "NEVER": "Sin consultas", "BLOCKED": "Bloqueada"}
+             "NEVER": "Sin consultas", "BLOCKED": "Pendiente de acceso"}
 BLOCKED_DETAIL_ES = {
-    "ADIF_ACCESS_DENIED_403": "Bloqueada: Adif deniega el acceso automatizado (403)",
+    "ADIF_CHANNEL_PENDING": "Pendiente de canal autorizado con Adif",
 }
 
 
@@ -49,7 +49,7 @@ def sources_status(session, *, clock, settings) -> list[dict]:
             "source": src.value,
             "label_es": SOURCE_LABELS_ES.get(src, src.value),
             "status": status,
-            "status_es": (BLOCKED_DETAIL_ES.get(last.error_code or "", "Bloqueada")
+            "status_es": (BLOCKED_DETAIL_ES.get(last.error_code or "", "Pendiente de acceso autorizado")
                           if status == "BLOCKED" else STATUS_ES[status]),
             "last_fetch_at": iso(last.fetched_at) if last else None,
             "last_ok_at": iso(last_ok),

@@ -56,7 +56,7 @@
 {%- endmacro %}
 {% macro val(text) -%}
 {%- if text in ('Caducado', 'Caducada', 'Caducado: no vigente') -%}<span class="val stale">{{ icon('hourglass') }}{{ text }}</span>
-{%- elif text in ('No publicada', 'No publicado', 'No disponible (fuente bloqueada)') -%}<span class="val unpub">{{ icon('minus') }}{{ text }}</span>
+{%- elif text in ('No publicada', 'No publicado', 'Pendiente de integración con Adif') -%}<span class="val unpub">{{ icon('minus') }}{{ text }}</span>
 {%- elif text in ('Desconocido', 'Desconocida') -%}<span class="val unk">{{ icon('help') }}{{ text }}</span>
 {%- else -%}{{ text }}{%- endif -%}
 {%- endmacro %}

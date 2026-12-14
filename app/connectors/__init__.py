@@ -5,7 +5,7 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 from app.connectors.adif import AdifBoardAdapter
-from app.connectors.http import adif_blocked_transport, make_http_transport
+from app.connectors.http import adif_pending_transport, make_http_transport
 from app.connectors.renfe import (
     RenfeAlertsAdapter, RenfePositionsAdapter, RenfeTripUpdatesAdapter,
 )
@@ -27,5 +27,5 @@ def build_adapters(settings, clock) -> list[SourceAdapter]:
                          (RenfeTripUpdatesAdapter, settings.renfe_updates_url),
                          (RenfeAlertsAdapter, settings.renfe_alerts_url)):
             adapters.append(cls(make_http_transport(url, hosts), clock, ref_prefix="renfe"))
-    adapters.append(AdifBoardAdapter(adif_blocked_transport, clock, ref_prefix="adif"))
+    adapters.append(AdifBoardAdapter(adif_pending_transport, clock, ref_prefix="adif"))
     return adapters

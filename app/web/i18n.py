@@ -88,7 +88,7 @@ ES: dict[str, dict[str, str]] = {
     "src_status": {
         "OK": "Operativa", "FRESH": "Operativa", "HEALTHY": "Operativa", "STALE": "Caducada",
         "DEGRADED": "Degradada", "ERROR": "Con error", "DOWN": "No disponible",
-        "UNAVAILABLE": "No disponible", "UNKNOWN": "Sin datos", "BLOCKED": "Bloqueada",
+        "UNAVAILABLE": "No disponible", "UNKNOWN": "Sin datos", "BLOCKED": "Pendiente de acceso",
         "NEVER": "Sin datos",
     },
     "role": {"admin": "Administrador", "operator": "Operador", "viewer": "Lector", "agent_service": "Servicio de agente"},
@@ -100,8 +100,8 @@ ES: dict[str, dict[str, str]] = {
 
 #: Sufijo de estado → clase CSS del distintivo (siempre acompañado de texto).
 OK_STATES = {"OK", "FRESH", "HEALTHY", "MATCHED", "MANUAL_VERIFIED", "ACTIVE", "COMPLETED", "ANSWERED", "CONFIRMED", "ALLOWED", "ACKNOWLEDGED", "CREATED"}
-WARN_STATES = {"STALE", "DEGRADED", "AMBIGUOUS", "PENDING", "REVIEW", "IMPORTANT", "SUBMITTED", "UNKNOWN_DELIVERY", "QUEUED", "LEASED", "DUPLICATE", "PAUSED", "NOT_OBSERVED", "CONFLICT"}
-BAD_STATES = {"ERROR", "FAILED", "URGENT", "CANCELLED", "UNAVAILABLE", "DOWN", "BLOCKED", "REJECTED", "WITHDRAWN", "DECLINED"}
+WARN_STATES = {"STALE", "DEGRADED", "AMBIGUOUS", "PENDING", "REVIEW", "IMPORTANT", "SUBMITTED", "UNKNOWN_DELIVERY", "QUEUED", "LEASED", "DUPLICATE", "PAUSED", "NOT_OBSERVED", "CONFLICT", "BLOCKED"}
+BAD_STATES = {"ERROR", "FAILED", "URGENT", "CANCELLED", "UNAVAILABLE", "DOWN", "REJECTED", "WITHDRAWN", "DECLINED"}
 
 
 def es(value: Any, group: str | None = None) -> str:
@@ -197,7 +197,7 @@ def fact_rows(facts: dict[str, Any], now: datetime | None,
         last = f.get("last_known_value")
         text = "Caducado: no vigente" if stale else _fmt_value(key, value)
         if track_blocked and key.endswith("track") and value is None and not stale:
-            text = "No disponible (fuente bloqueada)"
+            text = "Pendiente de integración con Adif"
         rows.append(
             {
                 "key": key,

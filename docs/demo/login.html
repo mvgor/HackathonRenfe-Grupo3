@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso a la demo · Renfe Contigo</title>
+<link rel="icon" href="static/brand/isotipo.svg" type="image/svg+xml">
+<style>
+body{margin:0;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#5B064B;color:#1F0F1C;min-height:100vh;display:flex;flex-direction:column}
+.aviso{background:#2a0322;color:#fff;font-size:14px;font-weight:600;text-align:center;padding:8px 16px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.caja{background:#fff;border-radius:16px;padding:32px;width:100%;max-width:420px}
+h1{margin:0 0 4px;color:#5B064B;font-size:28px} label{display:block;font-weight:700;margin:16px 0 6px}
+input{width:100%;font:inherit;padding:12px;border:2px solid #6B5A68;border-radius:8px;box-sizing:border-box}
+button{margin-top:22px;width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:10px;background:#5B064B;color:#fff;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid #FFB000;outline-offset:2px}
+.pista{background:#F6EEF4;border-radius:10px;padding:12px 14px;margin-top:14px} .error{color:#B00020;font-weight:700;min-height:1.5em;margin:10px 0 0}
+</style></head><body>
+<div class="aviso" role="note">Prototipo de hackathon. No es un servicio oficial de Renfe: no escribas aquí tus datos reales.</div>
+<main><div class="caja">
+<h1>Contigo · CRM</h1><p style="margin:0">Acceso a la demo de solo lectura</p>
+<p class="pista">Usuario: <strong>demo</strong> · Contraseña: <strong>demo</strong></p>
+<form id="f" autocomplete="off">
+<label for="u">Usuario</label><input id="u" value="demo">
+<label for="p">Contraseña</label><input id="p" type="password" value="demo">
+<button type="submit">Entrar</button><p class="error" id="e" role="alert"></p>
+</form>
+<p style="font-size:14px;margin:8px 0 0"><a href="../index.html">Volver a la portada</a></p>
+</div></main>
+<script>
+document.getElementById("f").addEventListener("submit", function (ev) {
+  ev.preventDefault();  // no se envía nada a ningún servidor
+  var ok = document.getElementById("u").value.trim().toLowerCase() === "demo" && document.getElementById("p").value.trim().toLowerCase() === "demo";
+  if (ok) { location.href = "index.html"; } else { document.getElementById("e").textContent = "Usa demo / demo."; }
+});
+</script></body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b064b">
+<title>Comunicaciones · Contigo · CRM (beta)</title>
+<link rel="icon" href="static/brand/isotipo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/app.css">
+
+</head>
+<body><div role="note" style="background:#2a0322;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Demostración estática de solo lectura · Prototipo de hackathon, no es un servicio oficial de Renfe · Datos de ejemplo · <a style="color:#f3c4e8" href="../index.html">Volver a la portada</a></div>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="index.html" aria-label="Contigo · CRM, ir a inicio"><img class="brand-iso" src="static/brand/isotipo.svg" alt="" width="34" height="34"><img class="brand-logo" src="static/brand/logo.svg" alt="Renfe" width="65" height="25"><span class="brand-sub">Contigo · CRM</span></a>
+    <span class="mode-badge" title="Versión beta en modo Demo"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>BETA / DEMO</span>
+    <span class="clock"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hora virtual (Madrid)</span> <strong>14/12/2026 11:50:00</strong></span>
+    <span class="user"><span class="who"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>demo · Administrador</span>
+      </span>
+  </div>
+  
+  <nav aria-label="Principal" class="nav"><div class="nav-in">
+    <a href="viajeros.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg>Viajeros</a>
+    <a href="viajes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4"/></svg>Viajes</a>
+    <a href="coms.html" aria-current="page"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Comunicaciones</a>
+    <span class="aux" role="group" aria-label="Vistas auxiliares">
+      <a href="index.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg>Inicio</a>
+      <a href="fuentes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Fuentes</a>
+    </span>
+  </div></nav>
+  
+</header>
+<div id="avisos" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1">
+
+<h1>Comunicaciones</h1>
+<p class="sim-banner"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg><span><strong>Simuladas.</strong> En modo demo ninguna comunicación llega a un viajero real: no hay llamadas ni confirmaciones oficiales.</span></p>
+
+<p class="legend"><span>Estados:</span><span class="badge warn v-submitted">Enviada (sin respuesta)</span><span>el agente la recibió y aún no hay contestación ·</span><span class="badge ok v-answered">Contestada</span><span>hay respuesta registrada</span></p>
+
+<div class="scroll"><table><caption class="sr">Lista de comunicaciones</caption><thead><tr><th scope="col">Hora</th><th scope="col">Viajero</th><th scope="col">Viaje</th><th scope="col">Evento</th><th scope="col">Prioridad</th><th scope="col">Canal</th><th scope="col">Estado</th><th scope="col">Confirmación</th></tr></thead><tbody>
+<tr>
+<th scope="row" class="nowrap"><a href="com-1.html">14/12/2026 11:42</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Tren llegado</td><td><span class="badge neutral v-info">Informativa</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge warn v-submitted">Enviada (sin respuesta)</span></td><td>Sin confirmar</td></tr><tr>
+<th scope="row" class="nowrap"><a href="com-2.html">14/12/2026 11:27</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Llegada próxima</td><td><span class="badge neutral v-info">Informativa</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge warn v-submitted">Enviada (sin respuesta)</span></td><td>Sin confirmar</td></tr><tr>
+<th scope="row" class="nowrap"><a href="com-3.html">14/12/2026 09:44</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Incidencia de accesibilidad</td><td><span class="badge warn v-important">Importante</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge warn v-submitted">Enviada (sin respuesta)</span></td><td>Sin confirmar</td></tr><tr>
+<th scope="row" class="nowrap"><a href="com-4.html">14/12/2026 09:42</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Salida próxima</td><td><span class="badge neutral v-info">Informativa</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge warn v-submitted">Enviada (sin respuesta)</span></td><td>Sin confirmar</td></tr><tr>
+<th scope="row" class="nowrap"><a href="com-5.html">14/12/2026 09:40</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Cambio de vía</td><td><span class="badge bad v-urgent">Urgente</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge ok v-completed">Completada</span></td><td>Confirmada</td></tr><tr>
+<th scope="row" class="nowrap"><a href="com-6.html">14/12/2026 09:30</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Vía asignada</td><td><span class="badge warn v-important">Importante</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge warn v-submitted">Enviada (sin respuesta)</span></td><td>Sin confirmar</td></tr><tr>
+<th scope="row" class="nowrap"><a href="com-7.html">14/12/2026 09:20</a></th>
+<td>Viajero Demo</td><td class="nowrap"><a href="viaje-1.html">AVE 00001</a></td>
+<td>Retraso detectado</td><td><span class="badge warn v-important">Importante</span></td>
+<td>Voz simulada <span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></td>
+<td><span class="badge warn v-submitted">Enviada (sin respuesta)</span></td><td>Sin confirmar</td></tr>
+</tbody></table></div>
+<nav class="pager" aria-label="Paginación">
+<span>Página 1</span>
+</nav>
+
+
+</main>
+<footer class="foot"><div class="foot-in">
+  <span class="mode-badge">BETA / DEMO</span>
+  <span>Beta con datos sintéticos. Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales. <strong>Prototipo de hackathon: no es un servicio oficial de Renfe.</strong></span>
+  <span class="small">Renfe y su logotipo son marcas de su titular.</span>
+</div></footer>
+</body>
+</html>

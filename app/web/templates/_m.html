@@ -1,0 +1,10 @@
+{% macro badge(value, group=None) -%}<span class="badge {{ value|tone }}">{{ value|es(group) }}</span>{%- endmacro %}
+{% macro csrf_field() -%}<input type="hidden" name="csrf" value="{{ csrf }}">{%- endmacro %}
+{% macro errors_box(errors, id='errs') -%}
+{% if errors %}<div class="alert bad" id="{{ id }}" role="alert"><strong>Hay problemas:</strong><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{%- endmacro %}
+{% macro pager(pg, more, prev_qs, next_qs) -%}
+<nav class="pager" aria-label="Paginación">
+{% if pg > 1 %}<a href="?{{ prev_qs }}">← Anterior</a>{% endif %}<span>Página {{ pg }}</span>{% if more %}<a href="?{{ next_qs }}">Siguiente →</a>{% endif %}
+</nav>
+{%- endmacro %}

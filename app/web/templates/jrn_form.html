@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Nuevo viaje{% endblock %}
+{% block content %}
+<h1>Nuevo viaje (alta manual)</h1>
+{{ m.errors_box(errors) }}
+<form class="card form" method="post" action="/viajes/nuevo">{{ m.csrf_field() }}
+<div class="grid">
+  <div><label for="traveler_id">Viajero *</label><select id="traveler_id" name="traveler_id" required><option value="">Selecciona…</option>{% for t in travelers %}<option value="{{ t.id }}" {{ 'selected' if form.get('traveler_id') == t.id|string }}>{{ t.full_name }}</option>{% endfor %}</select></div>
+  <div><label for="train_number">Número de tren *</label><input id="train_number" name="train_number" required value="{{ form.get('train_number','') }}"></div>
+  <div><label for="train_type">Tipo de tren</label><input id="train_type" name="train_type" value="{{ form.get('train_type','AVE') }}"></div>
+  <div><label for="origin">Origen *</label><select id="origin" name="origin" required><option value="">Selecciona…</option>{% for s in stations %}<option value="{{ s.id }}" {{ 'selected' if form.get('origin') == s.id|string }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div><label for="destination">Destino *</label><select id="destination" name="destination" required><option value="">Selecciona…</option>{% for s in stations %}<option value="{{ s.id }}" {{ 'selected' if form.get('destination') == s.id|string }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div><label for="departure">Salida contratada (hora de Madrid) *</label><input id="departure" name="departure" type="datetime-local" required value="{{ form.get('departure','') }}"></div>
+  <div><label for="arrival">Llegada contratada (hora de Madrid) *</label><input id="arrival" name="arrival" type="datetime-local" required value="{{ form.get('arrival','') }}"></div>
+  <div><label for="booking_ref">Localizador</label><input id="booking_ref" name="booking_ref" value="{{ form.get('booking_ref','') }}"></div>
+  <div><label for="coach">Coche</label><input id="coach" name="coach" value="{{ form.get('coach','') }}"></div>
+  <div><label for="seat">Asiento</label><input id="seat" name="seat" value="{{ form.get('seat','') }}"></div>
+  <div><label for="assistance_origin">Asistencia en origen</label><select id="assistance_origin" name="assistance_origin">{% for k, v in assists %}<option value="{{ k }}" {{ 'selected' if form.get('assistance_origin') == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="assistance_destination">Asistencia en destino</label><select id="assistance_destination" name="assistance_destination">{% for k, v in assists %}<option value="{{ k }}" {{ 'selected' if form.get('assistance_destination') == k }}>{{ v }}</option>{% endfor %}</select></div>
+</div>
+{% if not stations %}<p class="alert warn">No hay estaciones en el catálogo todavía.</p>{% endif %}
+<div class="actions"><button class="btn" type="submit">Crear viaje</button><a href="/viajes">Cancelar</a></div>
+</form>
+{% endblock %}

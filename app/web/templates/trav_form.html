@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Nuevo viajero{% endblock %}
+{% block content %}
+<h1>Nuevo viajero</h1>
+{{ m.errors_box(errors) }}
+<form class="card form" method="post" action="/viajeros/nuevo">{{ m.csrf_field() }}
+  <div class="grid">
+  <div><label for="first_name">Nombre *</label><input id="first_name" name="first_name" required value="{{ form.get('first_name','') }}"></div>
+  <div><label for="last_name">Apellidos</label><input id="last_name" name="last_name" value="{{ form.get('last_name','') }}"></div>
+  <div><label for="external_ref">Referencia externa</label><input id="external_ref" name="external_ref" value="{{ form.get('external_ref','') }}"></div>
+  <div><label for="phone_e164">Teléfono (formato +34…)</label><input id="phone_e164" name="phone_e164" inputmode="tel" value="{{ form.get('phone_e164','') }}"></div>
+  <div><label for="email">Correo</label><input id="email" name="email" type="email" value="{{ form.get('email','') }}"></div>
+  <div><label for="preferred_language">Idioma</label><select id="preferred_language" name="preferred_language">{% for k, v in langs %}<option value="{{ k }}" {{ 'selected' if form.get('preferred_language','es-ES') == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="contact_permission">Permiso de contacto</label><select id="contact_permission" name="contact_permission">{% for c in perms %}<option value="{{ c.value }}" {{ 'selected' if form.get('contact_permission') == c.value }}>{{ c.value|es('perm') }}</option>{% endfor %}</select></div>
+  <div><label for="pace">Ritmo de locución</label><select id="pace" name="pace"><option value="normal">Normal</option><option value="slow" {{ 'selected' if form.get('pace') == 'slow' }}>Lento</option></select></div>
+  </div>
+  <label class="check"><input type="checkbox" name="spell_seat" {{ 'checked' if form.get('spell_seat') }}> Deletrear el asiento</label>
+  <label class="check"><input type="checkbox" name="repeat_critical_details" {{ 'checked' if form.get('repeat_critical_details') }}> Repetir datos críticos</label>
+  <div class="actions"><button class="btn" type="submit">Crear viajero</button><a href="/viajeros">Cancelar</a></div>
+</form>
+{% endblock %}

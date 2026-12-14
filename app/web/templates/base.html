@@ -1,0 +1,38 @@
+{% import "_m.html" as m with context %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CRM{% endblock %} · Renfe Contigo CRM beta</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="/"><img class="brand-logo" src="/static/brand/logo.svg" alt="" onerror="this.remove()"><span class="brand-word">renfe</span><span class="brand-sub">Contigo · CRM</span></a>
+    <span class="mode-badge" title="Entorno">BETA / {{ mode }}</span>
+    <span class="clock">{% if now %}{{ 'Hora virtual' if is_demo else 'Hora actual' }} (Madrid): <strong>{{ now|local('%d/%m/%Y %H:%M:%S') }}</strong>{% elif is_demo %}Reloj demo sin inicializar{% endif %}</span>
+    {% if p %}<span class="user">{{ p.username }} · {{ p.role|es('role') }}
+      <form method="post" action="/logout" class="inline">{{ m.csrf_field() }}<button class="link" type="submit">Salir</button></form></span>{% endif %}
+  </div>
+  {% if p %}
+  <nav aria-label="Principal" class="nav">
+    <a href="/viajeros" {% if active == 'viajeros' %}aria-current="page"{% endif %}>Viajeros</a>
+    <a href="/viajes" {% if active == 'viajes' %}aria-current="page"{% endif %}>Viajes</a>
+    <a href="/comunicaciones" {% if active == 'comunicaciones' %}aria-current="page"{% endif %}>Comunicaciones</a>
+    <span class="aux" role="group" aria-label="Vistas auxiliares">
+      <a href="/" {% if active == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
+      <a href="/fuentes" {% if active == 'fuentes' %}aria-current="page"{% endif %}>Fuentes</a>
+    </span>
+  </nav>
+  {% endif %}
+</header>
+<div id="avisos" role="status" aria-live="polite">{% if flash %}<div class="alert {{ 'bad' if flash.l == 'error' else 'ok' }}">{{ flash.t }}</div>{% endif %}</div>
+<main id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="foot">Beta con datos sintéticos. {% if is_demo %}Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales.{% endif %} Prototipo de hackathon: no es un servicio oficial de Renfe.</footer>
+</body>
+</html>

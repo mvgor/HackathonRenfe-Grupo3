@@ -1,1 +1,78 @@
-# HackathonRenfe-Grupo3
+# Renfe Contigo · CRM beta
+
+Prototipo del Grupo 3 para el hackathon de Renfe (reto 3: accesibilidad e inclusión digital).
+Un CRM web que acompaña el viaje de un pasajero con necesidades de asistencia: da de alta la
+reserva, sigue el tren con datos ferroviarios y genera avisos para un agente de voz.
+
+> **Prototipo con datos sintéticos.** No es un servicio oficial de Renfe, no hace llamadas
+> reales y en modo demo no consulta ninguna fuente externa. Los recortes respecto a la
+> especificación están en [docs/adr/0001-recortes-beta-rapida.md](docs/adr/0001-recortes-beta-rapida.md).
+
+## Arranque
+
+Requiere Python 3.12 o superior.
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -e ".[dev]"      # Windows
+# .venv/bin/pip install -e ".[dev]"        # Linux / macOS
+.venv/Scripts/uvicorn app.main:app
+```
+
+Abre http://127.0.0.1:8000. En el primer arranque se crean un usuario `demo` con contraseña
+aleatoria y un token de servicio para el agente; ambos quedan en `var/demo_login.txt`
+(carpeta ignorada por git).
+
+## La demo en cinco minutos
+
+1. Entra con el usuario `demo`.
+2. En **Inicio**, panel **Demo**, pulsa *Avanzar 15 min* varias veces (o *Hasta el final*).
+   El reloj virtual recorre el guion DEMO-01 de 08:00 a 11:50.
+3. Abre el viaje en **Viajes**: reserva, situación dinámica con fuente y vigencia de cada
+   dato, avisos de accesibilidad y línea temporal.
+4. En **Comunicaciones** están los avisos simulados al agente y su resultado.
+5. *Reiniciar demo* devuelve todo al estado inicial.
+
+Qué ocurre en el guion: alta de la reserva (y reimportación sin duplicar), retraso de
++12 min, vía 4, cambio urgente a vía 6, un replay antiguo que se ignora, dos avisos de
+accesibilidad (uno de ámbito incierto y otro confirmado), caída y recuperación del tablero
+de Adif sin avisos duplicados, tren en ruta, llegada y cierre del acompañamiento.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `app/domain`, `app/db` | Enums, contratos entre módulos y modelo de datos |
+| `app/ingestion`, `app/catalog`, `app/matching` | Alta `booking.v1`, catálogo GTFS y emparejamiento con el tren |
+| `app/connectors` | Adaptadores de fuentes (Renfe GTFS-RT, tablero Adif) |
+| `app/engine`, `app/integrations` | Hechos con caducidad, eventos, outbox y voz simulada |
+| `app/demo` | Guion DEMO-01 y reloj virtual |
+| `app/api`, `app/web` | API v1 y la interfaz web |
+| `docs/SDD.md` | Especificación completa |
+
+API: documentación interactiva en `/docs`. El agente se autentica con
+`Authorization: Bearer <token de servicio>`.
+
+## Pruebas
+
+```bash
+.venv/Scripts/pytest
+```
+
+Hay una prueba de humo por módulo. El guion completo se ha comprobado a mano desde la web.
+
+## Estado
+
+| Parte | Estado |
+|---|---|
+| Demo DEMO-01 con datos sintéticos | Funciona |
+| Fuentes reales de Renfe (posiciones, horarios, avisos) | Adaptadores escritos, sin probar contra la red |
+| Tablero real de Adif | Bloqueado: condiciones de uso sin verificar |
+| Llamadas reales (TALKINGbits) | Fuera de la beta; el backend las rechaza |
+
+## Marca
+
+La cabecera usa el nombre en texto. Para mostrar el logotipo oficial, coloca el archivo en
+`app/web/static/brand/logo.svg` (ver el README de esa carpeta).
+
+Datos de Renfe bajo licencia CC BY 4.0 cuando se usen las fuentes reales.

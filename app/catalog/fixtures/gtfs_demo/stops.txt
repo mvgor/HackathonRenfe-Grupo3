@@ -1,0 +1,3 @@
+stop_id,stop_name,stop_lat,stop_lon
+90001,Estación Demo A,40.0,-3.0
+90002,Estación Demo B,41.0,-2.0

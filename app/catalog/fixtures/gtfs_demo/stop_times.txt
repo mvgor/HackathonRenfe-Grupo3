@@ -1,0 +1,3 @@
+trip_id,arrival_time,departure_time,stop_id,stop_sequence
+DEMO-TRIP-00001,10:00:00,10:00:00,90001,1
+DEMO-TRIP-00001,11:30:00,11:30:00,90002,2

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Fuentes{% endblock %}
+{% block content %}<h1>Fuentes de datos</h1>
+{{ m.errors_box(errors) }}
+<section class="card">{% include "_src_table.html" %}</section>
+<p class="muted">La edad es la del último dato recibido; «Caducada» significa que ya no es vigente según su TTL.</p>
+{% endblock %}

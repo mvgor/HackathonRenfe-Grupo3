@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Importar reserva{% endblock %}
+{% block content %}
+<h1>Importar reserva (booking.v1)</h1>
+{% if outcome %}
+<section class="card" aria-labelledby="h-res"><h2 id="h-res">Resultado: {{ m.badge(outcome.status, 'intake') }}</h2>
+{% if outcome.status == 'CREATED' %}<p>Se creó el viaje. Estado 201.</p>{% elif outcome.status == 'DUPLICATE' %}<p>Mensaje ya recibido: mismos identificadores, sin duplicados.</p>{% elif outcome.status == 'CONFLICT' %}<p>El identificador del mensaje existe con contenido distinto.</p>{% else %}<p>La reserva no es válida y no se ha importado.</p>{% endif %}
+<ul>{% if outcome.journey_id %}<li><a href="/viajes/{{ outcome.journey_id }}">Ver viaje</a></li>{% endif %}{% if outcome.traveler_id %}<li><a href="/viajeros/{{ outcome.traveler_id }}">Ver viajero</a></li>{% endif %}</ul>
+{% if outcome.errors %}<div class="alert bad" role="alert"><ul>{% for e in outcome.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}</section>
+{% endif %}
+<form class="card form" method="post" action="/importar">{{ m.csrf_field() }}
+  <label for="payload">JSON booking.v1</label>
+  {% if error %}<div class="alert bad" id="payload-err" role="alert">{{ error }}</div>{% endif %}
+  <textarea id="payload" name="payload" rows="22" spellcheck="false" class="mono" {% if error %}aria-describedby="payload-err" aria-invalid="true"{% endif %}>{{ text }}</textarea>
+  <p class="muted">Solo datos sintéticos. Reimportar el mismo mensaje devuelve «Duplicado» sin crear nada nuevo.</p>
+  <button class="btn" type="submit">Importar</button>
+</form>
+{% endblock %}

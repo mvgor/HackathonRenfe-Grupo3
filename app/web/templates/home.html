@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Inicio{% endblock %}
+{% block content %}
+<h1>Inicio</h1>
+{{ m.errors_box(errors) }}
+<section aria-labelledby="h-met"><h2 id="h-met" class="sr">Métricas</h2>
+<ul class="metrics">{% for label, n in metrics %}<li><span class="num">{{ n }}</span><span>{{ label }}</span></li>{% endfor %}</ul></section>
+
+{% if is_demo and is_admin %}
+<section class="card" aria-labelledby="h-demo"><h2 id="h-demo">Demo</h2>
+{% if demo %}
+<p>Hora virtual: <strong>{{ now|local('%H:%M:%S') if now else '—' }}</strong>
+ · Escenario {{ demo.scenario }} · {% if demo.finished %}Finalizado{% elif demo.started %}En curso{% else %}Sin iniciar{% endif %}</p>
+{% else %}<p class="muted">Estado del simulador no disponible.</p>{% endif %}
+<div class="actions">
+{% for mins in (1, 5, 15) %}<form method="post" action="/demo/advance" class="inline">{{ m.csrf_field() }}<input type="hidden" name="minutes" value="{{ mins }}"><button class="btn" type="submit">Avanzar {{ mins }} min</button></form>{% endfor %}
+<form method="post" action="/demo/advance" class="inline">{{ m.csrf_field() }}<input type="hidden" name="to_end" value="1"><button class="btn" type="submit">Hasta el final</button></form>
+<form method="post" action="/demo/reset" class="inline" data-confirm="¿Reiniciar la demo? Se borran los datos demo y el reloj vuelve a las 08:00.">{{ m.csrf_field() }}<input type="hidden" name="confirm" value="yes"><button class="btn danger" type="submit">Reiniciar demo</button></form>
+</div>
+{% if demo and demo.steps %}
+<h3>Guion</h3>
+<ol class="steps">{% for s in demo.steps %}<li class="{{ 'done' if s.done else '' }}"><span class="time">{{ s.at_local }}</span> {{ s.title_es }} — <strong>{{ 'Hecho' if s.done else 'Pendiente' }}</strong></li>{% endfor %}</ol>
+{% endif %}
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="h-act"><h2 id="h-act">Viajes activos</h2>
+{% if journeys %}
+<table><thead><tr><th scope="col">Tren</th><th scope="col">Viajero</th><th scope="col">Salida contratada</th><th scope="col">Estado</th><th scope="col">Retraso</th><th scope="col">Avisos</th></tr></thead><tbody>
+{% for j, s in journeys %}<tr>
+<th scope="row"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th>
+<td>{{ j.traveler.full_name }}</td><td>{{ j.booked_departure_at|local }}</td>
+<td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td><td>{{ s.delay_text }}</td>
+<td>{{ (j.current_snapshot.facts.get('alerts') or [])|length if j.current_snapshot else 0 }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="empty">No hay viajes activos.</p>{% endif %}
+</section>
+
+<section class="card" aria-labelledby="h-src"><h2 id="h-src">Salud de fuentes</h2>
+{% include "_src_table.html" %}
+<p><a href="/fuentes">Ver detalle de fuentes</a></p></section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Viajeros{% endblock %}
+{% block content %}
+<div class="head"><h1>Viajeros</h1>{% if can_write %}<a class="btn" href="/viajeros/nuevo">Nuevo viajero</a>{% endif %}</div>
+<form class="filters" method="get" role="search" aria-label="Buscar viajeros">
+  <div><label for="q">Buscar</label><input id="q" name="q" value="{{ q }}" placeholder="Nombre, referencia o correo"></div>
+  <div><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option>{% for s in states %}<option value="{{ s.value }}" {{ 'selected' if estado == s.value }}>{{ s.value|es('service') }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+{% if items %}
+<table><caption class="sr">Lista de viajeros</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Referencia</th><th scope="col">Contacto</th><th scope="col">Idioma</th><th scope="col">Necesidades</th><th scope="col">Viajes</th><th scope="col">Estado</th></tr></thead><tbody>
+{% for t, n, contact, needs in items %}<tr>
+<th scope="row"><a href="/viajeros/{{ t.id }}">{{ t.full_name }}</a></th><td>{{ t.external_ref or '—' }}</td><td>{{ contact }}</td>
+<td>{{ t.preferred_language|es('lang') }}</td><td>{{ needs }}</td><td>{{ n }}</td><td>{{ m.badge(t.service_status, 'service') }}</td></tr>{% endfor %}
+</tbody></table>
+{{ m.pager(pg, more, prev_qs, next_qs) }}
+{% else %}<p class="empty">No hay viajeros que coincidan con la búsqueda.</p>{% endif %}
+{% endblock %}

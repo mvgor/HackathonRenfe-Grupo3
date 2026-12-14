@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Comunicaciones{% endblock %}
+{% block content %}
+<h1>Comunicaciones</h1>
+<form class="filters" method="get" role="search" aria-label="Filtrar comunicaciones">
+  <div><label for="prioridad">Prioridad</label><select id="prioridad" name="prioridad"><option value="">Todas</option>{% for x in priorities %}<option value="{{ x.value }}" {{ 'selected' if f.prioridad == x.value }}>{{ x.value|es('priority') }}</option>{% endfor %}</select></div>
+  <div><label for="canal">Canal</label><select id="canal" name="canal"><option value="">Todos</option>{% for x in channels %}<option value="{{ x.value }}" {{ 'selected' if f.canal == x.value }}>{{ x.value|es('channel') }}</option>{% endfor %}</select></div>
+  <div><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option>{% for x in states %}<option value="{{ x.value }}" {{ 'selected' if f.estado == x.value }}>{{ x.value|es('comm') }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+{% if items %}
+<div class="scroll"><table><caption class="sr">Lista de comunicaciones</caption><thead><tr><th scope="col">Hora</th><th scope="col">Viajero</th><th scope="col">Viaje</th><th scope="col">Evento</th><th scope="col">Prioridad</th><th scope="col">Canal</th><th scope="col">Estado</th><th scope="col">Confirmación</th></tr></thead><tbody>
+{% for c in items %}<tr>
+<th scope="row"><a href="/comunicaciones/{{ c.id }}">{{ c.occurred_at|local }}</a></th>
+<td>{{ c.traveler.full_name }}</td><td><a href="/viajes/{{ c.journey_id }}">{{ c.journey.train_type }} {{ c.journey.train_number }}</a></td>
+<td>{{ c.event.type|es('event') if c.event else c.kind|es('kind') }}</td><td>{{ m.badge(c.priority, 'priority') }}</td>
+<td>{{ c.channel|es('channel') }}{% if c.mode.value == 'DEMO' %} <span class="tag">Simulada</span>{% endif %}</td>
+<td>{{ m.badge(c.status, 'comm') }}</td><td>{{ c.delivery_confirmation|es('delivery') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{{ m.pager(pg, more, prev_qs, next_qs) }}
+{% else %}<p class="empty">No hay comunicaciones con esos filtros.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,184 @@
+{
+ "viajeros": {
+  "Viajeros": [
+   160,
+   183,
+   137,
+   45
+  ]
+ },
+ "viajes": {
+  "Viajes": [
+   160,
+   26,
+   100,
+   45
+  ]
+ },
+ "viaje_live": {
+  "Viaje · AVE 05912": [
+   160,
+   224,
+   1600,
+   481
+  ],
+  "Reserva": [
+   160,
+   845,
+   968,
+   946
+  ],
+  "Matching con el servicio ferroviario": [
+   160,
+   845,
+   968,
+   946
+  ],
+  "Necesidades de accesibilidad": [
+   1155,
+   845,
+   605,
+   552
+  ]
+ },
+ "necesidades": {
+  "Viaje · AVE 05912": [
+   160,
+   -447,
+   1600,
+   481
+  ],
+  "Reserva": [
+   160,
+   174,
+   968,
+   946
+  ],
+  "Matching con el servicio ferroviario": [
+   160,
+   174,
+   968,
+   946
+  ],
+  "Necesidades de accesibilidad": [
+   1155,
+   174,
+   605,
+   552
+  ]
+ },
+ "dinamica": {
+  "Próximas paradas": [
+   160,
+   -460,
+   968,
+   605
+  ],
+  "Situación dinámica": [
+   160,
+   171,
+   1600,
+   1221
+  ]
+ },
+ "fuentes": {
+  "Fuentes de datos": [
+   160,
+   181,
+   1600,
+   45
+  ],
+  "Estado por fuente": [
+   160,
+   296,
+   1600,
+   534
+  ]
+ },
+ "demo_viaje": {
+  "Viaje · AVE 00001": [
+   160,
+   224,
+   1600,
+   466
+  ],
+  "Reserva": [
+   160,
+   900,
+   968,
+   946
+  ],
+  "Matching con el servicio ferroviario": [
+   160,
+   900,
+   968,
+   946
+  ],
+  "Necesidades de accesibilidad": [
+   1155,
+   900,
+   605,
+   595
+  ]
+ },
+ "demo_tl": {
+  "Situación dinámica": [
+   160,
+   -749,
+   1600,
+   896
+  ],
+  "Línea temporal": [
+   160,
+   174,
+   1600,
+   1825
+  ]
+ },
+ "demo_com": {
+  "Comunicación · Cambio de vía": [
+   160,
+   224,
+   512,
+   45
+  ],
+  "Resultado": [
+   160,
+   375,
+   968,
+   479
+  ],
+  "Propuestas de actualización": [
+   1155,
+   375,
+   605,
+   219
+  ],
+  "Cambio que la motivó": [
+   160,
+   881,
+   1600,
+   470
+  ],
+  "Antes": [
+   160,
+   881,
+   1600,
+   470
+  ],
+  "Ahora": [
+   160,
+   881,
+   1600,
+   470
+  ]
+ },
+ "demo_coms": {
+  "Comunicaciones": [
+   160,
+   181,
+   1600,
+   45
+  ]
+ }
+}

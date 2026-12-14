@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Renfe Contigo · Cómo funciona el CRM</title>
+<style>
+:root{--p:#5b064b;--p2:#8d1a76;--pd:#2a0322;--ink:#1f1420;--mu:#cdb9c8;--am:#ffb020;--rd:#ff5a5a;--gr:#4ade80}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d000a;overflow:hidden;font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;color:#fff}
+#fit{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1200px 800px at 78% 12%,#7a1466 0%,transparent 60%),linear-gradient(135deg,#2a0322 0%,#4a073d 55%,#1d0218 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift var(--total,60s) linear both}
+.orb.a1{width:700px;height:700px;left:-180px;top:560px;background:#a3238a}
+.orb.a2{width:560px;height:560px;right:-120px;top:-160px;background:#c0399f;animation-direction:reverse}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(220px,-140px)}}
+/* ---- motor de tiempos: JS escribe --s/--e (escenas) y --t/--o (piezas) en segundos absolutos ---- */
+.scene{position:absolute;inset:0;opacity:0;animation:sIn .45s ease both,sOut .35s ease forwards;animation-delay:var(--s),var(--e)}
+.a{animation:pop .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--t)}
+.f{animation:fade .6s ease both;animation-delay:var(--t)}
+.l{animation:left .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--t)}
+.a.o{animation:pop .6s cubic-bezier(.2,.8,.2,1) both,gone .4s ease forwards;animation-delay:var(--t),var(--o)}
+.f.o{animation:fade .6s ease both,gone .4s ease forwards;animation-delay:var(--t),var(--o)}
+.l.o{animation:left .7s cubic-bezier(.2,.8,.2,1) both,gone .4s ease forwards;animation-delay:var(--t),var(--o)}
+@keyframes sIn{from{opacity:0}to{opacity:1}}
+@keyframes sOut{from{opacity:1}to{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(34px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes gone{to{opacity:0}}
+/* ---- marca y rótulos ---- */
+.top{position:absolute;left:64px;top:44px;right:64px;display:flex;align-items:center;gap:18px;z-index:8}
+.pill{background:#fff;border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pill img{height:34px;display:block}
+.top b{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.top .tag{margin-left:auto;font-size:20px;color:var(--mu);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 18px}
+.k{font-size:24px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#f0a8de}
+.hx{font-size:92px;line-height:1.02;letter-spacing:-.035em;font-weight:700;margin-top:14px}
+.hx span{display:block}
+.hx .am{color:var(--am)}
+.col{position:absolute;left:96px;top:200px;width:600px}
+.chips{margin-top:34px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.chip{font-size:30px;font-weight:600;border-radius:999px;padding:12px 26px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);display:inline-flex;gap:12px;align-items:center}
+.chip i{font-style:normal;color:var(--gr)}
+.chip.am{background:var(--am);color:#3a2300;border-color:var(--am)}
+.chip.rd{background:#e11d48;border-color:#e11d48}
+.big{font-size:64px;padding:16px 34px;font-weight:800;letter-spacing:-.02em}
+/* ---- ventana con capturas reales ---- */
+.win{position:absolute;width:calc(var(--w)*1px);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.18)}
+.chrome{height:46px;background:#ece4ea;display:flex;align-items:center;gap:9px;padding:0 18px;color:#6b5a67;font-size:17px}
+.chrome i{width:13px;height:13px;border-radius:50%;background:#d1c2cd}
+.chrome span{margin-left:14px;background:#fff;border-radius:8px;padding:4px 16px;flex:1;max-width:520px}
+.vp{position:relative;width:100%;height:calc(var(--w)*0.5625px);overflow:hidden;background:#fff}
+.view{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(calc(var(--w)/1920));
+  animation:fade .55s ease both,gone .5s ease forwards;animation-delay:var(--t),var(--o,9999s)}
+.zoom{position:absolute;inset:0;transform-origin:var(--ox,50%) var(--oy,50%);animation:kb var(--kd,9s) linear both;animation-delay:var(--t)}
+@keyframes kb{from{transform:scale(var(--z,1))}to{transform:scale(calc(var(--z,1)*1.07))}}
+.view img{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.hl{position:absolute;border:7px solid var(--am);border-radius:18px;box-shadow:0 0 0 9999px rgba(30,2,24,.55),0 0 40px rgba(255,176,32,.8);opacity:0;
+  animation:hin .45s ease both,gone .35s ease forwards;animation-delay:var(--t),var(--o,9999s)}
+.hl.rd{border-color:var(--rd);box-shadow:0 0 0 9999px rgba(30,2,24,.55),0 0 40px rgba(255,90,90,.9)}
+@keyframes hin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+/* ---- subtítulos ---- */
+#subs div{position:absolute;left:0;right:0;bottom:58px;text-align:center;opacity:0;z-index:9;animation:fade .12s ease both,gone .06s ease forwards;animation-delay:var(--t),var(--o)}
+#subs span{display:inline-block;font-size:38px;font-weight:600;background:rgba(18,1,14,.78);border-radius:16px;padding:12px 30px;max-width:1500px}
+.prog{position:absolute;left:0;bottom:0;height:8px;width:100%;background:linear-gradient(90deg,#f0a8de,#fff);transform-origin:0 50%;animation:prog var(--total,60s) linear both;z-index:9}
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* ---- escena 1: panel de salidas ---- */
+.board{position:absolute;left:1010px;top:230px;width:800px;background:#0c0a0d;border-radius:26px;padding:30px 36px;box-shadow:0 40px 90px rgba(0,0,0,.55);border:1px solid #2c2630;
+  filter:blur(9px);animation:pop .7s ease both,gone .4s ease forwards;animation-delay:var(--t),var(--o)}
+.board h4{font-size:26px;letter-spacing:.3em;color:#ffcf5c;margin-bottom:18px}
+.brow{display:grid;grid-template-columns:150px 1fr 150px;font-size:44px;font-weight:700;padding:20px 0;border-top:2px solid #26202a;font-variant-numeric:tabular-nums;color:#ffe9a8}
+.brow div:last-child{text-align:right}
+.flip{position:relative;height:58px}.flip b{position:absolute;right:0;top:0}
+.flip .new{color:#ff5a5a;animation:pop .4s ease both,blink .5s steps(2) 5;animation-delay:var(--t),var(--t)}
+.flip .old{animation:gone .2s ease forwards;animation-delay:var(--t)}
+@keyframes blink{50%{opacity:.25}}
+.eye{position:absolute;left:1010px;top:150px;width:800px;text-align:center;font-size:26px;color:var(--mu)}
+.hero{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:90px}
+.hero .pill{padding:22px 40px;border-radius:28px}.hero .pill img{height:110px}
+.hero h1{font-size:150px;letter-spacing:-.045em;line-height:1}
+.hero p{font-size:46px;color:#f3dcee}
+.wave{display:flex;gap:10px;align-items:center;height:90px}
+.wave i{width:12px;border-radius:8px;background:#fff;height:20px;animation:wv .9s ease-in-out infinite alternate}
+@keyframes wv{from{height:14px;opacity:.55}to{height:86px;opacity:1}}
+/* ---- escena 2: correo ---- */
+.mail{margin-top:38px;background:#fff;color:var(--ink);border-radius:22px;padding:24px 28px;width:520px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.mail h5{font-size:26px;margin-bottom:10px;color:var(--p)}
+.mail p{font-size:24px;display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed #e3d5df}
+.mail p span{color:#6b5a67}
+/* ---- escena 3: fuentes ---- */
+.srcs{margin-top:34px;display:flex;flex-direction:column;gap:16px}
+.src{position:relative;font-size:30px;font-weight:600;background:#fff;color:var(--ink);border-radius:18px;padding:16px 24px;border-left:10px solid #f0a8de;width:520px}
+.src small{display:block;font-size:20px;font-weight:400;color:#6b5a67}
+.src:after{content:"";position:absolute;left:100%;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 0 24px #fff;opacity:0;animation:flow 1.3s ease-in-out infinite;animation-delay:var(--t)}
+@keyframes flow{0%{transform:translateX(0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(150px);opacity:0}}
+.timer{position:absolute;left:560px;top:206px;width:150px;height:150px}
+.timer svg{width:150px;height:150px;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:12}
+.timer .tr{stroke:rgba(255,255,255,.2)}
+.timer .fg{stroke:#fff;stroke-linecap:round;stroke-dasharray:408;animation:spin 2.2s linear infinite}
+@keyframes spin{from{stroke-dashoffset:408}to{stroke-dashoffset:0}}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800}
+/* ---- escena 5: llamada ---- */
+.phone{position:absolute;left:120px;top:360px;width:330px;height:600px;border-radius:52px;background:#0f0a10;border:8px solid #322a35;box-shadow:0 40px 90px rgba(0,0,0,.55);padding:54px 22px;text-align:center}
+.phone .who{font-size:22px;color:#b9a8b5;margin-top:8px}
+.phone .nm{font-size:36px;font-weight:700}
+.ring{width:150px;height:150px;border-radius:50%;background:var(--gr);margin:60px auto 34px;display:grid;place-items:center;animation:rg 1.2s ease-out infinite}
+.ring svg{width:74px;height:74px;stroke:#062b12;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes rg{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 56px rgba(74,222,128,0)}}
+.phone .wave{justify-content:center;height:70px}.phone .wave i{width:9px}
+.bub{position:absolute;left:480px;max-width:560px;background:#fff;color:var(--ink);font-size:32px;line-height:1.3;border-radius:28px 28px 28px 8px;padding:20px 28px;box-shadow:0 24px 60px rgba(0,0,0,.4);z-index:6}
+.bub b{color:var(--p)}
+.sim{position:absolute;left:120px;top:974px;font-size:22px;color:var(--mu)}
+/* ---- cierre ---- */
+.fine{position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:22px;color:var(--mu)}
+.team{font-size:30px;color:#f0a8de;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+#replay{position:fixed;right:14px;bottom:14px;z-index:20;font:600 14px "Segoe UI",sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;cursor:pointer}
+.capture #replay{display:none}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+<div class="orb a1"></div><div class="orb a2"></div>
+
+<div class="top">
+  <span class="pill"><img src="../app/web/static/brand/isotipo.svg" alt=""><img src="../app/web/static/brand/logo.svg" alt="Renfe"></span>
+  <b>Contigo · CRM</b>
+  <span class="tag">Prototipo de hackathon · datos sintéticos</span>
+</div>
+
+<!-- 1 · GANCHO -->
+<section class="scene" data-id="gancho">
+  <div class="col o f" data-at="0" data-out="renfe" data-od="-0.25" style="width:860px;top:220px">
+    <h1 class="hx" style="font-size:76px">
+      <span class="l" data-cue="si">Si no puedes ver</span>
+      <span class="l" data-cue="pantalla" data-d="-0.25">la pantalla</span>
+      <span class="l" data-cue="estacion" data-d="-0.3">de la estación,</span>
+      <span class="l" data-cue="cambio" data-d="-0.2">un cambio de vía</span>
+      <span class="l am" data-cue="dejarte" data-d="-0.25">puede dejarte en tierra.</span>
+    </h1>
+  </div>
+  <div class="eye f o" data-at="0.5" data-out="renfe" data-od="-0.25">Así ve el panel una persona con baja visión</div>
+  <div class="board" data-at="0.15" data-out="renfe" data-od="-0.25">
+    <h4>SALIDAS</h4>
+    <div class="brow"><div>15:40</div><div>Madrid</div><div>Vía 2</div></div>
+    <div class="brow"><div>15:55</div><div>Barcelona</div><div class="flip"><b class="old" data-cue="cambio">Vía 4</b><b class="new" data-cue="cambio">Vía 6</b></div></div>
+    <div class="brow"><div>16:10</div><div>Córdoba</div><div>Vía 7</div></div>
+  </div>
+  <div class="hero">
+    <span class="pill a" data-cue="renfe"><img src="../app/web/static/brand/logo.svg" alt="Renfe"></span>
+    <h1 class="a" data-cue="contigo">Contigo</h1>
+    <p class="a" data-cue="cuenta">te lo cuenta <b>por voz</b></p>
+    <div class="wave a" data-cue="voz" data-d="-0.4"><i></i><i style="animation-delay:.12s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.42s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.36s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.28s"></i></div>
+  </div>
+</section>
+
+<!-- 2 · RESERVA -->
+<section class="scene" data-id="reserva">
+  <div class="col">
+    <div class="k f" data-at="0.1">Paso 1</div>
+    <h2 class="hx"><span class="l" data-at="0.15">Llega</span><span class="l" data-at="0.35">la reserva</span></h2>
+    <div class="mail a" data-cue="reserva" data-d="-0.5">
+      <h5>✉ Confirmación de reserva</h5>
+      <p><span>Tren</span><b>AVE 05912 · 14 dic</b></p>
+      <p><span>Trayecto</span><b>Madrid → Murcia</b></p>
+      <p><span>Plaza</span><b>Coche 3 · Asiento 12B</b></p>
+    </div>
+    <div class="chips">
+      <span class="chip a" data-cue="viajero"><i>✓</i> Viajero</span>
+      <span class="chip a" data-cue="viaje"><i>✓</i> Viaje</span>
+      <span class="chip a" data-cue="necesidades"><i>✓</i> Accesibilidad</span>
+    </div>
+  </div>
+  <div class="win a" data-cue="crm" data-d="-0.5" style="--w:1120;left:736px;top:214px">
+    <div class="chrome"><i></i><i></i><i></i><span>Contigo · CRM</span></div>
+    <div class="vp">
+      <div class="view" data-cue="crm" data-d="-0.5" data-out="viaje" data-od="-0.3"><div class="zoom" style="--z:1.22;--ox:18%;--oy:38%"><img src="img/viajeros.jpg" alt=""></div></div>
+      <div class="view" data-cue="viaje" data-d="-0.3" data-out="necesidades" data-od="-0.3"><div class="zoom" style="--z:1.15;--ox:30%;--oy:42%"><img src="img/viaje_live.jpg" alt=""></div></div>
+      <div class="view" data-cue="necesidades" data-d="-0.3"><div class="zoom" style="--z:1.5;--ox:92%;--oy:36%"><img src="img/necesidades.jpg" alt=""><div class="hl" data-cue="accesibilidad" data-d="-0.2" style="left:1147px;top:166px;width:621px;height:568px"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · DATOS -->
+<section class="scene" data-id="datos">
+  <div class="col">
+    <div class="k f" data-at="0.1">Paso 2</div>
+    <h2 class="hx" style="font-size:80px"><span class="l" data-at="0.15">Datos reales,</span><span class="l" data-at="0.35">en directo</span></h2>
+    <div class="srcs">
+      <div class="src a" data-cue="horarios" data-d="-0.2">Renfe · horarios<small>catálogo de trenes</small></div>
+      <div class="src a" data-cue="posicion" data-d="-0.2">Renfe · posición del tren<small>GPS en tiempo real</small></div>
+      <div class="src a" data-cue="retrasos" data-d="-0.2">Renfe · retrasos<small>horarios en tiempo real</small></div>
+    </div>
+  </div>
+  <div class="timer a" data-cue="treinta" data-d="-0.3"><svg viewBox="0 0 150 150"><circle class="tr" cx="75" cy="75" r="65"/><circle class="fg" cx="75" cy="75" r="65"/></svg><b>30 s</b></div>
+  <div class="win a" data-at="0.3" style="--w:1120;left:736px;top:214px">
+    <div class="chrome"><i></i><i></i><i></i><span>Contigo · CRM › Fuentes de datos</span></div>
+    <div class="vp">
+      <div class="view" data-at="0.3" data-out="cada" data-on="2" data-od="-0.3"><div class="zoom" style="--z:1.1;--ox:45%;--oy:50%"><img src="img/fuentes.jpg" alt=""><div class="hl" data-cue="renfe" data-d="-0.2" style="left:186px;top:430px;width:1548px;height:246px"></div></div></div>
+      <div class="view" data-cue="cada" data-n="2" data-d="-0.3"><div class="zoom" style="--z:1.1;--ox:60%;--oy:70%"><img src="img/dinamica.jpg" alt=""><div class="hl" data-cue="fuente" data-d="-0.2" data-out="hora" data-od="-0.25" style="left:940px;top:230px;width:400px;height:850px"></div><div class="hl" data-cue="hora" data-d="-0.25" style="left:1520px;top:230px;width:230px;height:850px"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · DETECCIÓN -->
+<section class="scene" data-id="deteccion">
+  <div class="col">
+    <div class="k f" data-at="0.1">Paso 3</div>
+    <h2 class="hx"><span class="l" data-at="0.15">Detecta</span><span class="l" data-at="0.35">el cambio</span></h2>
+    <div class="chips" style="gap:20px">
+      <span class="chip am big a" data-cue="retraso" data-d="-0.15">⚠ +12 min</span>
+      <span class="chip big a" data-cue="cambio" data-d="-0.15" style="background:#fff;color:var(--ink)">Vía 4 → <b style="color:#e11d48">6</b></span>
+      <span class="chip rd big a" data-cue="urgente" data-d="-0.2">URGENTE</span>
+    </div>
+  </div>
+  <div class="win a" data-at="0.3" style="--w:1120;left:736px;top:214px">
+    <div class="chrome"><i></i><i></i><i></i><span>Contigo · CRM › Viaje AVE 00001 (demo)</span></div>
+    <div class="vp">
+      <div class="view" data-at="0.3" data-out="decide" data-od="-0.35"><div class="zoom" style="--z:1.3;--ox:22%;--oy:52%"><img src="img/demo_viaje.jpg" alt="">
+        <div class="hl" data-cue="retraso" data-d="-0.2" data-out="cambio" data-od="-0.2" style="left:166px;top:572px;width:316px;height:118px"></div>
+        <div class="hl rd" data-cue="cambio" data-d="-0.2" style="left:486px;top:572px;width:316px;height:118px"></div></div></div>
+      <div class="view" data-cue="decide" data-d="-0.35"><div class="zoom" style="--z:1.12;--ox:50%;--oy:50%"><img src="img/demo_tl.jpg" alt=""><div class="hl rd" data-cue="urgente" data-d="-0.25" style="left:340px;top:456px;width:1400px;height:198px"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · LLAMADA -->
+<section class="scene" data-id="llamada">
+  <div class="col" style="top:170px;width:700px">
+    <div class="k f" data-at="0.1">Paso 4</div>
+    <h2 class="hx" style="font-size:76px"><span class="l" data-at="0.15">Llama al viajero</span></h2>
+  </div>
+  <div class="phone a" data-cue="agente" data-d="-0.3">
+    <div class="nm">Renfe Contigo</div><div class="who">llamada entrante</div>
+    <div class="ring"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div>
+    <div class="wave"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.08s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.22s"></i><i style="animation-delay:.34s"></i></div>
+  </div>
+  <div class="bub a" data-cue="llama" style="top:420px">«Tu AVE sale con <b>doce minutos de retraso</b>.»</div>
+  <div class="bub a" data-cue="calma" data-d="-0.4" style="top:580px">«Ha cambiado la vía: ahora es la <b>vía seis</b>. Repito: <b>vía seis</b>.»</div>
+  <div class="win a" data-at="0.4" style="--w:800;left:1064px;top:300px">
+    <div class="chrome"><i></i><i></i><i></i><span>Contigo · CRM › Comunicación</span></div>
+    <div class="vp"><div class="view" data-at="0.4"><div class="zoom" style="--z:1.5;--ox:10%;--oy:42%"><img src="img/demo_com.jpg" alt=""><div class="hl" data-cue="repitiendo" data-d="-0.2" style="left:168px;top:488px;width:940px;height:218px"></div></div></div></div>
+  </div>
+  <div class="sim f" data-at="0.8">En la beta, la llamada es simulada.</div>
+</section>
+
+<!-- 6 · CIERRE -->
+<section class="scene" data-id="cierre">
+  <div class="col o f" data-at="0" data-out="renfe" data-od="-0.3">
+    <div class="k f" data-at="0.1">Paso 5</div>
+    <h2 class="hx" style="font-size:80px"><span class="l" data-at="0.15">Todo queda</span><span class="l" data-cue="registrado" data-d="-0.4">registrado</span></h2>
+    <div class="chips"><span class="chip a" data-cue="nunca"><i>✓</i> Sin datos inventados</span><span class="chip a" data-cue="todo"><i>✓</i> Fuente y hora de cada dato</span></div>
+  </div>
+  <div class="win a o" data-at="0.3" data-out="renfe" data-od="-0.3" style="--w:1120;left:736px;top:214px">
+    <div class="chrome"><i></i><i></i><i></i><span>Contigo · CRM › Comunicaciones</span></div>
+    <div class="vp"><div class="view" data-at="0.3"><div class="zoom" style="--z:1.25;--ox:50%;--oy:80%"><img src="img/demo_coms.jpg" alt=""></div></div></div>
+  </div>
+  <div class="hero">
+    <span class="pill a" data-cue="renfe"><img src="../app/web/static/brand/logo.svg" alt="Renfe"></span>
+    <h1 class="a" data-cue="contigo">Contigo</h1>
+    <p class="a" data-cue="informacion">Información fiable, a tiempo y <b>por voz</b>.</p>
+    <div class="team a" data-cue="voz" data-d="-0.3">Hackathon Renfe · Grupo 3</div>
+  </div>
+  <div class="fine f" data-cue="voz">Prototipo con datos sintéticos. No es un servicio oficial de Renfe. Renfe y su logotipo son marcas de su titular.</div>
+</section>
+
+<div id="subs"></div>
+<div class="prog"></div>
+</div></div>
+<button id="replay" type="button">↻ Repetir</button>
+
+<script>
+const fit = document.getElementById("fit");
+function resize(){const k=Math.min(innerWidth/1920,innerHeight/1080);fit.style.transform=`scale(${k}) translate(-50%,-50%)`;}
+addEventListener("resize",resize);resize();
+const norm = (w) => w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9ñ]/g,"");
+function seek(t){for(const a of document.getAnimations()){a.pause();a.currentTime=t*1000;}}
+function play(t=0){for(const a of document.getAnimations()){a.currentTime=t*1000;a.play();}}
+window.seek = seek;
+
+(async () => {
+  const T = await (await fetch("tiempos.json?" + Date.now())).json();
+  const stage = document.getElementById("stage");
+  stage.style.setProperty("--total", T.total + "s");
+  const byId = Object.fromEntries(T.escenas.map((e) => [e.id, e]));
+  const when = (esc, word, n = 1) => {
+    const hits = esc.palabras.filter((p) => norm(p.w) === norm(word));
+    if (!hits.length) { console.warn("cue sin palabra:", esc.id, word); return 0; }
+    return hits[Math.min(n, hits.length) - 1].s;
+  };
+  T.escenas.forEach((esc, i) => {
+    const sec = document.querySelector(`.scene[data-id="${esc.id}"]`);
+    const last = i === T.escenas.length - 1;
+    sec.style.setProperty("--s", (i === 0 ? 0 : esc.inicio - 0.2) + "s");
+    sec.style.setProperty("--e", (last ? T.total + 99 : esc.inicio + esc.duracion - 0.25) + "s");
+    for (const el of sec.querySelectorAll("[data-cue],[data-at]")) {
+      const d = parseFloat(el.dataset.d || 0);
+      const rel = el.dataset.cue ? when(esc, el.dataset.cue, +(el.dataset.n || 1)) : parseFloat(el.dataset.at);
+      el.style.setProperty("--t", Math.max(0, esc.inicio + rel + d) + "s");
+      if (el.dataset.out) {
+        const o = el.dataset.out === "end" ? esc.duracion : when(esc, el.dataset.out, +(el.dataset.on || 1));
+        el.style.setProperty("--o", (esc.inicio + o + parseFloat(el.dataset.od || 0)) + "s");
+      }
+    }
+    // Subtítulos: trozos de hasta 7 palabras, cortando en la puntuación.
+    let chunk = [];
+    const chunks = [];
+    const flush = () => { if (chunk.length) chunks.push(chunk); chunk = []; };
+    for (const p of esc.palabras) { chunk.push(p); if (/[.,:;!?]$/.test(p.w) && chunk.length >= 3 || chunk.length >= 7) flush(); }
+    flush();
+    chunks.forEach((c, k) => {
+      const next = chunks[k + 1];
+      const start = esc.inicio + c[0].s - 0.04;
+      // Un rótulo nunca convive con el siguiente: sale justo antes de que entre el otro.
+      const end = next ? Math.min(esc.inicio + c[c.length - 1].e + 0.15, esc.inicio + next[0].s - 0.12) : esc.inicio + c[c.length - 1].e + 0.25;
+      const div = document.createElement("div");
+      div.style.setProperty("--t", start + "s");
+      div.style.setProperty("--o", end + "s");
+      div.innerHTML = `<span>${c.map((p) => p.w).join(" ")}</span>`;
+      document.getElementById("subs").appendChild(div);
+    });
+  });
+  await Promise.all([...document.images].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+  window.TOTAL = T.total;
+  const q = new URLSearchParams(location.search);
+  if (q.has("capture")) { document.body.classList.add("capture"); seek(parseFloat(q.get("t") || "0")); }
+  else if (q.has("t")) { seek(parseFloat(q.get("t"))); }
+  else {
+    play(0);
+    const audio = new Audio("voz/narracion.wav");
+    audio.play().catch(() => {});
+    document.getElementById("replay").onclick = () => { play(0); audio.currentTime = 0; audio.play().catch(() => {}); };
+  }
+  window.ready = true;
+})();
+</script>
+</body>
+</html>

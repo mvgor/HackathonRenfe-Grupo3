@@ -1,0 +1,28 @@
+{
+  "titulo": "Renfe Contigo · Cómo funciona el CRM",
+  "formato": { "ancho": 1920, "alto": 1080, "fps": 25 },
+  "voz": {
+    "proveedor": "elevenlabs",
+    "voz_id": "qUPtETgSYRhCRb2pfOla",
+    "modelo": "eleven_multilingual_v2",
+    "ajustes": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true },
+    "diccion": { "CRM": "ce erre eme" },
+    "entrada_s": 0.5,
+    "pausa_s": 0.35,
+    "salida_s": 1.4
+  },
+  "escenas": [
+    { "id": "gancho",
+      "locucion": "Si no puedes ver la pantalla de la estación, un cambio de vía puede dejarte en tierra. Renfe Contigo te lo cuenta por voz." },
+    { "id": "reserva",
+      "locucion": "Todo empieza con la reserva. El CRM crea al viajero, su viaje y sus necesidades de accesibilidad." },
+    { "id": "datos",
+      "locucion": "Cada treinta segundos consulta los datos abiertos de Renfe: horarios, posición del tren y retrasos. Cada dato guarda su fuente y su hora." },
+    { "id": "deteccion",
+      "locucion": "Cuando algo cambia, lo detecta al momento: un retraso de doce minutos, un cambio de vía. Y decide qué es urgente." },
+    { "id": "llamada",
+      "locucion": "Entonces el agente de voz llama al viajero y se lo explica con calma, repitiendo lo importante." },
+    { "id": "cierre",
+      "locucion": "Nunca inventa un dato, y todo queda registrado. Renfe Contigo: información fiable, a tiempo y por voz." }
+  ]
+}

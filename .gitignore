@@ -11,3 +11,5 @@ var/
 *.egg-info/
 build/
 dist/
+video/out/
+video/voz/narracion.wav

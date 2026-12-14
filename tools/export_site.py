@@ -228,6 +228,9 @@ def main() -> None:
         names[url] = f"{DETAIL[m.group(1)]}-{counters[m.group(1)]}.html"
         return names[url]
 
+    import app.web.routes as web_routes
+
+    web_routes.PAGE = 500  # listados completos en una sola página estática
     pages: dict[str, str] = {}
     with TestClient(app, follow_redirects=False) as client:
         settings = get_settings()

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b064b">
+<title>Comunicación · Contigo · CRM (beta)</title>
+<link rel="icon" href="static/brand/isotipo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/app.css">
+
+</head>
+<body><div role="note" style="background:#2a0322;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Demostración estática de solo lectura · Prototipo de hackathon, no es un servicio oficial de Renfe · Datos de ejemplo · <a style="color:#f3c4e8" href="../index.html">Volver a la portada</a></div>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="index.html" aria-label="Contigo · CRM, ir a inicio"><img class="brand-iso" src="static/brand/isotipo.svg" alt="" width="34" height="34"><img class="brand-logo" src="static/brand/logo.svg" alt="Renfe" width="65" height="25"><span class="brand-sub">Contigo · CRM</span></a>
+    <span class="mode-badge" title="Versión beta en modo Demo"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>BETA / DEMO</span>
+    <span class="clock"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hora virtual (Madrid)</span> <strong>14/12/2026 11:50:00</strong></span>
+    <span class="user"><span class="who"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>demo · Administrador</span>
+      </span>
+  </div>
+  
+  <nav aria-label="Principal" class="nav"><div class="nav-in">
+    <a href="viajeros.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg>Viajeros</a>
+    <a href="viajes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4"/></svg>Viajes</a>
+    <a href="coms.html" aria-current="page"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Comunicaciones</a>
+    <span class="aux" role="group" aria-label="Vistas auxiliares">
+      <a href="index.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg>Inicio</a>
+      <a href="fuentes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Fuentes</a>
+    </span>
+  </div></nav>
+  
+</header>
+<div id="avisos" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1">
+
+<p class="crumbs"><a href="coms.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Comunicaciones</a> · <a href="viaje-20.html">Ver viaje AVE 00001</a> · <a href="viajero-1.html">Viajero Demo</a></p>
+<div class="head"><h1>Comunicación · Incidencia de accesibilidad</h1><span class="badge warn v-important">Importante</span><span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></div>
+<p class="sim-banner"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg><span><strong>Comunicación simulada.</strong> No se ha contactado con ningún viajero real.</span></p>
+
+<div class="layout-2">
+<section class="card" aria-labelledby="h-res"><h2 id="h-res"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Resultado</h2>
+<div class="status-hero submitted">
+<svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12 20 4l-5 16-3.5-6.5z"/><path d="M11.5 13.5 20 4"/></svg>
+<div><p class="status-line submitted"><span class="badge warn v-submitted">Enviada (sin respuesta)</span>
+ <strong>Enviada al agente: aún no hay respuesta.</strong></p></div>
+</div>
+<dl class="kv"><dt>Hora</dt><dd>14/12/2026 09:44:00</dd><dt>Canal</dt><dd>Voz simulada</dd>
+<dt>Confirmación</dt><dd>Sin confirmar</dd><dt>Resumen</dt><dd>—</dd>
+<dt>Seguimiento</dt><dd>Ninguno</dd><dt>Correlación (mock)</dt><dd><code>mock-8d0bfbc809b6</code></dd></dl></section>
+
+<section class="card" aria-labelledby="h-upd"><h2 id="h-upd"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Propuestas de actualización</h2>
+<p class="empty"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>Ninguna propuesta.</span></p></section>
+</div>
+
+<section class="card" aria-labelledby="h-chg"><h2 id="h-chg"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5 15a7.5 7.5 0 1 0 1.8-7.8L4 10"/></svg>Cambio que la motivó</h2>
+<div class="two"><div><h3>Antes</h3><pre>—</pre></div><div><h3>Ahora</h3><pre>{
+  &#34;alert_id&#34;: &#34;DEMO-ALERT-2&#34;,
+  &#34;station_id&#34;: &#34;edf7d3bd-6a90-49b3-b2b0-295f5aca145f&#34;,
+  &#34;station_name&#34;: &#34;Estación Demo A&#34;,
+  &#34;category&#34;: &#34;ACCESS_RESTRICTION&#34;,
+  &#34;network_scope&#34;: &#34;AVLD&#34;,
+  &#34;status&#34;: &#34;CONFIRMED&#34;,
+  &#34;header&#34;: &#34;Aviso sintético: acceso restringido&#34;,
+  &#34;description&#34;: &#34;Acceso restringido en la estación (dato sintético de demo).&#34;,
+  &#34;coverage&#34;: &#34;CONFIRMED_SCOPE&#34;,
+  &#34;source&#34;: &#34;RENFE_ALERTS&#34;,
+  &#34;source_ref&#34;: &#34;fixture:renfe-alerts:DEMO-ALERT-2:90001&#34;,
+  &#34;active_from&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+  &#34;active_until&#34;: null,
+  &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;
+}</pre></div></div></section>
+
+<section class="card" aria-labelledby="h-att"><h2 id="h-att"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12 20 4l-5 16-3.5-6.5z"/><path d="M11.5 13.5 20 4"/></svg>Intentos</h2>
+<div class="scroll"><table><caption class="sr">Intentos de entrega</caption><thead><tr><th scope="col">Nº</th><th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Resultado</th><th scope="col">Correlación</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>09:44:00</td><td>09:44:00</td><td>Enviada (sin respuesta)</td><td><code>evt:fe3c9284-93d2-4d43-9714-2588f467d634:agent</code></td></tr></tbody></table></div>
+</section>
+
+<section class="card" aria-labelledby="h-ctx"><h2 id="h-ctx"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Contexto exacto enviado</h2>
+<details open><summary>agent-context (agent-context.v1)</summary><pre>{
+  &#34;schema_version&#34;: &#34;agent-context.v1&#34;,
+  &#34;mode&#34;: &#34;DEMO&#34;,
+  &#34;as_of&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+  &#34;journey_id&#34;: &#34;9734db08-6a84-4754-b543-71515414d591&#34;,
+  &#34;traveler_id&#34;: &#34;98ca9f2e-9345-44b1-9fd1-a54c95f6b25e&#34;,
+  &#34;snapshot_version&#34;: 7,
+  &#34;traveler&#34;: {
+    &#34;first_name&#34;: &#34;Viajero&#34;,
+    &#34;language&#34;: &#34;es-ES&#34;,
+    &#34;speech&#34;: {
+      &#34;spell_seat&#34;: true
+    },
+    &#34;accessibility&#34;: {
+      &#34;repeat_critical_details&#34;: true
+    },
+    &#34;accessibility_needs&#34;: {
+      &#34;technical_aid&#34;: null,
+      &#34;guide_dog&#34;: null,
+      &#34;reduced_mobility&#34;: null,
+      &#34;hearing_difficulty&#34;: null,
+      &#34;travels_alone&#34;: null,
+      &#34;luggage&#34;: null,
+      &#34;assistance_requested_origin&#34;: &#34;REQUESTED&#34;,
+      &#34;assistance_requested_destination&#34;: &#34;UNKNOWN&#34;
+    }
+  },
+  &#34;sources&#34;: {
+    &#34;RENFE_POSITIONS&#34;: {
+      &#34;status&#34;: &#34;OK&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;error&#34;: null
+    },
+    &#34;RENFE_TRIP_UPDATES&#34;: {
+      &#34;status&#34;: &#34;OK&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;error&#34;: null
+    },
+    &#34;RENFE_ALERTS&#34;: {
+      &#34;status&#34;: &#34;OK&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;error&#34;: null
+    },
+    &#34;ADIF_STATION_BOARD&#34;: {
+      &#34;status&#34;: &#34;OK&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T08:44:00+00:00&#34;,
+      &#34;error&#34;: null
+    }
+  },
+  &#34;journey&#34;: {
+    &#34;train_number&#34;: &#34;00001&#34;,
+    &#34;train_type&#34;: &#34;AVE&#34;,
+    &#34;origin&#34;: &#34;Estación Demo A&#34;,
+    &#34;destination&#34;: &#34;Estación Demo B&#34;,
+    &#34;coach&#34;: &#34;3&#34;,
+    &#34;seat&#34;: &#34;8A&#34;,
+    &#34;seat_spoken_es&#34;: &#34;ocho, letra A&#34;,
+    &#34;booked_departure_at&#34;: &#34;2026-12-14T09:00:00+00:00&#34;,
+    &#34;booked_arrival_at&#34;: &#34;2026-12-14T10:30:00+00:00&#34;,
+    &#34;lifecycle&#34;: &#34;MONITORING&#34;,
+    &#34;traveler_progress&#34;: &#34;UNKNOWN&#34;,
+    &#34;scheduled_departure_at&#34;: {
+      &#34;value&#34;: &#34;2026-12-14T09:00:00+00:00&#34;,
+      &#34;source&#34;: &#34;RENFE_GTFS_STATIC&#34;,
+      &#34;source_ref&#34;: &#34;gtfs:DEMO-TRIP-00001:1&#34;,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;SCHEDULED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;scheduled_arrival_at&#34;: {
+      &#34;value&#34;: &#34;2026-12-14T10:30:00+00:00&#34;,
+      &#34;source&#34;: &#34;RENFE_GTFS_STATIC&#34;,
+      &#34;source_ref&#34;: &#34;gtfs:DEMO-TRIP-00001:2&#34;,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;SCHEDULED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;estimated_departure_at&#34;: {
+      &#34;value&#34;: &#34;2026-12-14T09:12:00+00:00&#34;,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: &#34;fixture:renfe-updates:tu-1:stu-0&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;ESTIMATED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;estimated_arrival_at&#34;: {
+      &#34;value&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: &#34;fixture:renfe-updates:tu-1:stu-1&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;ESTIMATED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;departure_delay_s&#34;: {
+      &#34;value&#34;: 720,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: &#34;fixture:renfe-updates:tu-1:stu-0&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;ESTIMATED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;arrival_delay_s&#34;: {
+      &#34;value&#34;: 720,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: &#34;fixture:renfe-updates:tu-1:stu-1&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;ESTIMATED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;departure_track&#34;: {
+      &#34;value&#34;: &#34;6&#34;,
+      &#34;source&#34;: &#34;ADIF_STATION_BOARD&#34;,
+      &#34;source_ref&#34;: &#34;fixture:adif-board:D0001:00001:0&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;OBSERVED&#34;,
+      &#34;coverage&#34;: &#34;CONFIRMED_SCOPE&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;arrival_track&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;ADIF_STATION_BOARD&#34;,
+      &#34;source_ref&#34;: &#34;fixture:adif-board:D0002:00001:0&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;OBSERVED&#34;,
+      &#34;coverage&#34;: &#34;CONFIRMED_SCOPE&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;train_position&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: null,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;service_status&#34;: {
+      &#34;value&#34;: &#34;SCHEDULED&#34;,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: &#34;fixture:renfe-updates:tu-1&#34;,
+      &#34;source_timestamp&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;fetched_at&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;valid_until&#34;: &#34;2026-12-14T08:47:00Z&#34;,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;ESTIMATED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;alerts&#34;: [
+      {
+        &#34;alert_id&#34;: &#34;DEMO-ALERT-1&#34;,
+        &#34;station_id&#34;: &#34;edf7d3bd-6a90-49b3-b2b0-295f5aca145f&#34;,
+        &#34;station_name&#34;: &#34;Estación Demo A&#34;,
+        &#34;category&#34;: &#34;ELEVATOR_OUTAGE&#34;,
+        &#34;network_scope&#34;: &#34;CERCANIAS&#34;,
+        &#34;status&#34;: &#34;REVIEW&#34;,
+        &#34;header&#34;: &#34;Aviso sintético: ascensor averiado&#34;,
+        &#34;description&#34;: &#34;Ascensor averiado en la estación (dato sintético de demo).&#34;,
+        &#34;coverage&#34;: &#34;PARTIAL&#34;,
+        &#34;source&#34;: &#34;RENFE_ALERTS&#34;,
+        &#34;source_ref&#34;: &#34;fixture:renfe-alerts:DEMO-ALERT-1:90001&#34;,
+        &#34;active_from&#34;: &#34;2026-12-14T08:43:00Z&#34;,
+        &#34;active_until&#34;: null,
+        &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;
+      },
+      {
+        &#34;alert_id&#34;: &#34;DEMO-ALERT-2&#34;,
+        &#34;station_id&#34;: &#34;edf7d3bd-6a90-49b3-b2b0-295f5aca145f&#34;,
+        &#34;station_name&#34;: &#34;Estación Demo A&#34;,
+        &#34;category&#34;: &#34;ACCESS_RESTRICTION&#34;,
+        &#34;network_scope&#34;: &#34;AVLD&#34;,
+        &#34;status&#34;: &#34;CONFIRMED&#34;,
+        &#34;header&#34;: &#34;Aviso sintético: acceso restringido&#34;,
+        &#34;description&#34;: &#34;Acceso restringido en la estación (dato sintético de demo).&#34;,
+        &#34;coverage&#34;: &#34;CONFIRMED_SCOPE&#34;,
+        &#34;source&#34;: &#34;RENFE_ALERTS&#34;,
+        &#34;source_ref&#34;: &#34;fixture:renfe-alerts:DEMO-ALERT-2:90001&#34;,
+        &#34;active_from&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+        &#34;active_until&#34;: null,
+        &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;
+      }
+    ],
+    &#34;assistance_status&#34;: &#34;REQUESTED&#34;,
+    &#34;assistance_destination_status&#34;: &#34;UNKNOWN&#34;,
+    &#34;accessibility_coverage&#34;: &#34;PARTIAL&#34;,
+    &#34;temporal_state&#34;: {
+      &#34;state&#34;: &#34;BOARDING&#34;,
+      &#34;label_es&#34;: &#34;Embarque (estimado con datos en tiempo real)&#34;,
+      &#34;basis&#34;: &#34;ESTIMATED&#34;,
+      &#34;evidence&#34;: {
+        &#34;departure_at&#34;: &#34;2026-12-14T09:12:00+00:00&#34;,
+        &#34;departure_basis&#34;: &#34;ESTIMATED&#34;,
+        &#34;arrival_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+        &#34;arrival_basis&#34;: &#34;ESTIMATED&#34;,
+        &#34;text&#34;: &#34;Ventana de embarque del tren; no confirma que el viajero haya embarcado.&#34;
+      }
+    },
+    &#34;next_stops&#34;: []
+  },
+  &#34;event&#34;: {
+    &#34;type&#34;: &#34;ACCESSIBILITY_INCIDENT&#34;,
+    &#34;priority&#34;: &#34;IMPORTANT&#34;,
+    &#34;communication_allowed&#34;: true,
+    &#34;previous&#34;: null,
+    &#34;current&#34;: {
+      &#34;alert_id&#34;: &#34;DEMO-ALERT-2&#34;,
+      &#34;station_id&#34;: &#34;edf7d3bd-6a90-49b3-b2b0-295f5aca145f&#34;,
+      &#34;station_name&#34;: &#34;Estación Demo A&#34;,
+      &#34;category&#34;: &#34;ACCESS_RESTRICTION&#34;,
+      &#34;network_scope&#34;: &#34;AVLD&#34;,
+      &#34;status&#34;: &#34;CONFIRMED&#34;,
+      &#34;header&#34;: &#34;Aviso sintético: acceso restringido&#34;,
+      &#34;description&#34;: &#34;Acceso restringido en la estación (dato sintético de demo).&#34;,
+      &#34;coverage&#34;: &#34;CONFIRMED_SCOPE&#34;,
+      &#34;source&#34;: &#34;RENFE_ALERTS&#34;,
+      &#34;source_ref&#34;: &#34;fixture:renfe-alerts:DEMO-ALERT-2:90001&#34;,
+      &#34;active_from&#34;: &#34;2026-12-14T08:44:00Z&#34;,
+      &#34;active_until&#34;: null,
+      &#34;observed_at&#34;: &#34;2026-12-14T08:44:00Z&#34;
+    }
+  },
+  &#34;restrictions&#34;: [
+    &#34;DO_NOT_INVENT_TRACK&#34;,
+    &#34;DO_NOT_CONFIRM_ASSISTANCE&#34;,
+    &#34;NO_REAL_CALLS&#34;
+  ]
+}</pre></details></section>
+
+</main>
+<footer class="foot"><div class="foot-in">
+  <span class="mode-badge">BETA / DEMO</span>
+  <span>Beta con datos sintéticos. Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales. <strong>Prototipo de hackathon: no es un servicio oficial de Renfe.</strong></span>
+  <span class="small">Renfe y su logotipo son marcas de su titular.</span>
+</div></footer>
+</body>
+</html>

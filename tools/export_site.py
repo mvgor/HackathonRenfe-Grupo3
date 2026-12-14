@@ -61,6 +61,132 @@ DETAIL = {"viajeros": "viajero", "viajes": "viaje", "comunicaciones": "com"}
 DETAIL_RE = re.compile(r"^/(viajeros|viajes|comunicaciones)/([0-9a-f-]{32,36})$")
 
 
+NOMBRES = ["Lucía", "Antonio", "Carmen", "Manuel", "Pilar", "Javier", "Rosa", "Andrés", "Teresa", "Rafael",
+           "Elena", "Fernando", "Marta", "Joaquín", "Nuria", "Emilio", "Beatriz", "Ramón", "Inés", "Ignacio",
+           "Amparo", "Vicente", "Silvia", "Gonzalo", "Mercedes", "Héctor", "Julia", "Tomás"]
+APELLIDOS = ["García", "Fernández", "Moreno", "Navarro", "Iglesias", "Romero", "Vidal", "Castro", "Ortega",
+             "Pascual", "Herrero", "Molina", "Serrano", "Blanco", "Cano", "Prieto", "Gallego", "Santos",
+             "Rubio", "Marín", "Soler", "Lozano", "Cabrera", "Fuentes"]
+PERFILES = [
+    {"declared_condition": "Baja visión", "technical_aid": "Bastón blanco", "guide_dog": False},
+    {"declared_condition": "Baja visión", "technical_aid": "Lupa electrónica", "guide_dog": False},
+    {"declared_condition": "Ceguera total", "technical_aid": "Bastón blanco", "guide_dog": False},
+    {"declared_condition": "Ceguera total", "technical_aid": "Perro guía", "guide_dog": True},
+    {"declared_condition": "Persona mayor sin teléfono inteligente", "technical_aid": None, "guide_dog": False},
+    {"declared_condition": "Baja visión y dificultad auditiva", "technical_aid": "Audífono", "guide_dog": False,
+     "hearing_difficulty": True},
+]
+EXTRA = 34          # viajeros de ejemplo además de la semilla de diez
+DAY = (2026, 12, 14)
+
+
+def fill_demo(session, settings, clock, zip_path: Path) -> dict:
+    """Viajeros ficticios sobre horarios reales (GTFS de Renfe en caché) y llamadas simuladas.
+
+    No crea retrasos, posiciones ni vías: solo reservas, horario programado y llamadas marcadas
+    como simuladas. Reproducible (semilla fija).
+    """
+    import random
+    from datetime import date, datetime, timedelta
+    from zoneinfo import ZoneInfo
+
+    import sqlalchemy as sa
+
+    from app.catalog.gtfs import import_gtfs
+    from app.catalog.live import _sync_stations
+    from app.db.models import GtfsCalendar, GtfsCalendarDate, GtfsStopTime, GtfsTrip, Journey
+    from app.domain.enums import MatchStatus
+    from app.engine import project_journey, simulate_communication
+    from app.ingestion.service import ingest_booking
+    from app.seed import load_seed, retry_unresolved
+
+    rng = random.Random(20261214)
+    imp = import_gtfs(session, zip_path, clock=clock)
+    _sync_stations(session, imp)
+    seed_rows = load_seed(session, clock=clock)
+
+    day = date(*DAY)
+    removed = {s for s, in session.execute(sa.select(GtfsCalendarDate.service_id).where(
+        GtfsCalendarDate.import_id == imp.id, GtfsCalendarDate.date == day,
+        GtfsCalendarDate.exception_type == 2))}
+    active = {s for s, in session.execute(sa.select(GtfsCalendarDate.service_id).where(
+        GtfsCalendarDate.import_id == imp.id, GtfsCalendarDate.date == day,
+        GtfsCalendarDate.exception_type == 1))}
+    for c in session.scalars(sa.select(GtfsCalendar).where(GtfsCalendar.import_id == imp.id)):
+        if c.start_date <= day <= c.end_date and c.weekdays[day.weekday()] == "1" and c.service_id not in removed:
+            active.add(c.service_id)
+    used = {j.train_number for j in session.scalars(sa.select(Journey))}
+    trips = {}
+    for tr in session.scalars(sa.select(GtfsTrip).where(GtfsTrip.import_id == imp.id).order_by(GtfsTrip.trip_id)):
+        if tr.service_id in active and tr.trip_short_name and tr.trip_short_name not in used:
+            trips.setdefault(tr.trip_short_name, tr)
+    chosen = rng.sample(sorted(trips), min(len(trips), EXTRA * 2))
+
+    tz = ZoneInfo("Europe/Madrid")
+    midnight = datetime(*DAY, tzinfo=tz)
+    made = 0
+    for short in chosen:
+        if made >= EXTRA:
+            break
+        tr = trips[short]
+        sts = list(session.scalars(sa.select(GtfsStopTime).where(
+            GtfsStopTime.import_id == imp.id, GtfsStopTime.trip_id == tr.trip_id).order_by(GtfsStopTime.stop_sequence)))
+        if len(sts) < 2:
+            continue
+        i = rng.randrange(0, len(sts) - 1)
+        k = rng.randrange(i + 1, len(sts))
+        dep, arr = sts[i].departure_secs, sts[k].arrival_secs
+        if dep is None or arr is None or arr <= dep:
+            continue
+        n = 11 + made
+        perfil = dict(rng.choice(PERFILES))
+        asist = rng.choice(["REQUESTED", "REQUESTED", "CONFIRMED", "NOT_REQUESTED"])
+        payload = {
+            "schema_version": "booking.v1", "external_message_id": f"site-VIA-{n:03d}", "sender_ref": "demo-site",
+            "traveler": {
+                "external_ref": f"VIA-{n:03d}", "first_name": rng.choice(NOMBRES),
+                "last_name": " ".join(rng.sample(APELLIDOS, 2)), "phone_e164": None,
+                "email": f"via-{n:03d}@example.invalid", "preferred_language": "es-ES",
+                "contact_permission": "UNKNOWN",
+                "accessibility_preferences": {
+                    "visual_assistance_requested": True, "needs_station_guidance": asist != "NOT_REQUESTED",
+                    "repeat_critical_details": True, "reduced_mobility": False, "hearing_difficulty": False,
+                    "travels_alone": rng.random() < 0.6,
+                    "luggage": rng.choice(["Maleta", "Mochila", "Bolso de mano", "Maleta y bolso"]),
+                    "age": rng.randint(24, 86), **perfil,
+                },
+            },
+            "journey": {
+                "booking_ref": f"SIM{n:03d}", "ticket_ref": f"SIM{n:03d}-TKT", "operator": "RENFE",
+                "train_type": tr.route_short_name or "AVE", "train_number": short,
+                "origin_station_code": sts[i].stop_id, "destination_station_code": sts[k].stop_id,
+                "booked_departure_at": (midnight + timedelta(seconds=dep)).isoformat(),
+                "booked_arrival_at": (midnight + timedelta(seconds=arr)).isoformat(),
+                "coach": str(rng.randint(1, 8)), "seat": f"{rng.randint(1, 16)}{rng.choice('ABCD')}",
+                "assistance_origin": asist, "assistance_destination": asist,
+            },
+        }
+        res = ingest_booking(session, payload, actor="demo-site", clock=clock)
+        if res.status == "CREATED":
+            made += 1
+    retry_unresolved(session, clock=clock)
+    session.flush()
+
+    calls = 0
+    for j in session.scalars(sa.select(Journey).where(Journey.match_status == MatchStatus.MATCHED)).all():
+        if j.train_number == "00001":
+            continue  # el viaje de la demo guiada ya tiene sus comunicaciones
+        project_journey(session, j.id, clock=clock, settings=settings)
+        for _ in range(rng.choice([1, 1, 2, 2, 3])):
+            sc = rng.choice(["answered"] * 6 + ["not_answered"] * 2 + ["failed", "timeout_unknown"])
+            simulate_communication(session, j.id, scenario=sc, actor="demo-site", clock=clock, settings=settings)
+            calls += 1
+    by = {}
+    for j in session.scalars(sa.select(Journey)):
+        by[str(j.match_status)] = by.get(str(j.match_status), 0) + 1
+    return {"semilla": len(seed_rows), "extra": made, "llamadas": calls, "viajes": by}
+
+
 def main() -> None:
     tmp = Path(tempfile.mkdtemp(prefix="crm_site_"))
     os.environ["DATABASE_URL"] = f"sqlite:///{(tmp / 'site.db').as_posix()}"
@@ -80,9 +206,20 @@ def main() -> None:
     names: dict[str, str] = dict(LIST_PAGES)
     counters = {k: 0 for k in DETAIL}
 
+    def norm(href: str) -> str:
+        """Ruta sin filtros; conserva solo ?page=N (N>1) de los listados."""
+        from urllib.parse import parse_qs, urlsplit
+        u = urlsplit(href.replace("&amp;", "&"))
+        path = u.path.rstrip("/") or "/"
+        page = (parse_qs(u.query).get("page") or ["1"])[0]
+        return f"{path}?page={page}" if page.isdigit() and int(page) > 1 and path in LIST_PAGES else path
+
     def name_for(url: str) -> str | None:
-        url = url.split("?")[0].split("#")[0].rstrip("/") or "/"
         if url in names:
+            return names[url]
+        if "?page=" in url:
+            path, page = url.split("?page=")
+            names[url] = LIST_PAGES[path].replace(".html", f"-p{page}.html")
             return names[url]
         m = DETAIL_RE.match(url)
         if not m:
@@ -98,6 +235,14 @@ def main() -> None:
             runner.reset(s, settings)
             runner.advance(s, settings, to_end=True)
             s.commit()
+            zip_path = Path(os.environ.get("GTFS_ZIP") or REPO.parent / "var" / "cache" / "gtfs.zip")
+            if zip_path.exists():
+                from app.clock import DemoClock
+
+                print("Datos de ejemplo:", fill_demo(s, settings, DemoClock(s), zip_path))
+                s.commit()
+            else:
+                print("Sin GTFS en caché: solo la demo guiada (indica GTFS_ZIP para añadir viajes)")
         cookie, _ = make_session_cookie("demo")
         client.cookies.set(SESSION_COOKIE, cookie)
         queue = list(LIST_PAGES)
@@ -110,7 +255,7 @@ def main() -> None:
                 raise SystemExit(f"{url}: HTTP {r.status_code}")
             pages[url] = r.text
             for href in re.findall(r'href="(/[^"]*)"', r.text):
-                clean = href.split("?")[0].split("#")[0].rstrip("/") or "/"
+                clean = norm(href)
                 if name_for(clean) and clean not in pages and clean not in queue:
                     queue.append(clean)
 
@@ -123,7 +268,7 @@ def main() -> None:
         href = m.group(1)
         if href.startswith("/static/"):
             return f'href="{href[1:]}"'
-        target = names.get(href.split("?")[0].split("#")[0].rstrip("/") or "/")
+        target = names.get(norm(href))
         return f'href="{target}"' if target else 'href="#" aria-disabled="true" tabindex="-1"'
 
     for url, html in pages.items():

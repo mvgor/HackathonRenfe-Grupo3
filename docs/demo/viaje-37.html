@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b064b">
+<title>Regional 12484 · Contigo · CRM (beta)</title>
+<link rel="icon" href="static/brand/isotipo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/app.css">
+
+</head>
+<body><div role="note" style="background:#2a0322;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Demostración estática de solo lectura · Prototipo de hackathon, no es un servicio oficial de Renfe · Datos de ejemplo · <a style="color:#f3c4e8" href="../index.html">Volver a la portada</a></div>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="index.html" aria-label="Contigo · CRM, ir a inicio"><img class="brand-iso" src="static/brand/isotipo.svg" alt="" width="34" height="34"><img class="brand-logo" src="static/brand/logo.svg" alt="Renfe" width="65" height="25"><span class="brand-sub">Contigo · CRM</span></a>
+    <span class="mode-badge" title="Versión beta en modo Demo"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>BETA / DEMO</span>
+    <span class="clock"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hora virtual (Madrid)</span> <strong>14/12/2026 11:50:00</strong></span>
+    <span class="user"><span class="who"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>demo · Administrador</span>
+      </span>
+  </div>
+  
+  <nav aria-label="Principal" class="nav"><div class="nav-in">
+    <a href="viajeros.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg>Viajeros</a>
+    <a href="viajes.html" aria-current="page"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4"/></svg>Viajes</a>
+    <a href="coms.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Comunicaciones</a>
+    <span class="aux" role="group" aria-label="Vistas auxiliares">
+      <a href="index.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg>Inicio</a>
+      <a href="fuentes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Fuentes</a>
+    </span>
+  </div></nav>
+  
+</header>
+<div id="avisos" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1">
+
+<p class="crumbs"><a href="viajes.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Viajes</a></p>
+
+
+<article class="ticket" aria-labelledby="h-trip">
+  <div class="ticket-top">
+    <h1 id="h-trip"><svg class="i lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg><span>Viaje · Regional 12484</span></h1>
+    <span class="mode-chip">DEMO</span><span class="badge neutral v-monitoring">Monitorizando</span>
+  </div>
+  <div class="ticket-route">
+    <div class="stop org">
+      <span class="lbl">Origen</span>
+      <span class="name">Redondela</span>
+      <span class="t">17:20</span>
+      <span class="t-sub">Salida contratada · 14/12/2026</span>
+      
+    </div>
+    <div class="ticket-line" aria-hidden="true"><span class="rail"></span><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg><span class="rail"></span></div>
+    <div class="stop dst">
+      <span class="lbl">Destino</span>
+      <span class="name">Santiago de Compostela-Daniel Castelao</span>
+      <span class="t">18:40</span>
+      <span class="t-sub">Llegada contratada</span>
+    </div>
+  </div>
+  <div class="ticket-stats">
+    <div class="stat"><span class="lbl">Retraso en salida</span>
+      <span class="big unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span></div>
+    
+    
+    <div class="stat"><span class="lbl">Vía origen</span>
+      <span class="big unpub"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>No publicada</span></div>
+    
+    
+    <div class="stat"><span class="lbl">Vía destino</span>
+      <span class="big unpub"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>No publicada</span></div>
+    
+    <div class="stat"><span class="lbl">Estado temporal</span><span class="big sm"><span class="badge neutral" title="">Pendiente de salida</span> <span class="tag src">Según horario programado</span></span></div>
+    <div class="stat"><span class="lbl">Viajero</span><span class="big sm"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><a href="viajero-17.html">Emilio Castro Vidal</a></span></div>
+  </div>
+</article>
+
+
+<div class="actions bar">
+  <a class="btn secondary" href="?contexto=1#contexto"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Ver contexto del agente</a>
+  <a class="btn secondary" href="#matching"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Revisar matching</a>
+  
+  
+  
+  
+  
+  
+</div>
+
+<div class="layout-2">
+<div>
+<section class="card" id="reserva" aria-labelledby="h-r"><h2 id="h-r"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Reserva</h2>
+<dl class="kv">
+<dt>Localizador</dt><dd><strong>SIM016</strong></dd>
+<dt>Tren</dt><dd>RENFE · Regional 12484</dd>
+<dt>Salida contratada</dt><dd>14/12/2026 17:20 <span class="tag">Reserva</span></dd>
+<dt>Llegada contratada</dt><dd>14/12/2026 18:40 <span class="tag">Reserva</span></dd>
+<dt>Coche</dt><dd>3</dd>
+<dt>Asiento</dt><dd>14D · locución: «catorce, letra D»</dd>
+<dt>Asistencia en origen</dt><dd><span class="badge neutral v-requested">Solicitada, no confirmada</span> <span class="muted small">Solicitada, no confirmada.</span></dd>
+<dt>Asistencia en destino</dt><dd><span class="badge neutral v-requested">Solicitada, no confirmada</span> <span class="muted small">Solicitada, no confirmada.</span></dd>
+<dt>Progreso del viajero</dt><dd>Desconocido <span class="muted small">(llegada del tren ≠ desembarque)</span></dd>
+</dl>
+<h3 id="matching">Matching con el servicio ferroviario</h3>
+<p><span class="badge ok v-matched">Asociado</span> Servicio asociado para el día 2026-12-14.</p>
+
+<div class="scroll"><table><caption class="sr">Candidatos de matching</caption><thead><tr><th scope="col">Candidato</th><th scope="col">Evidencia</th><th scope="col">Acción</th></tr></thead><tbody>
+<tr><th scope="row">1248412026-12-13@2026-12-14</th><td><span class="kvp">gtfs_trip_id: 1248412026-12-13</span> <span class="kvp">service_date: 2026-12-14</span> <span class="kvp">route_id: 2230831400VRR</span> <span class="kvp">origin_stop_sequence: 2</span> <span class="kvp">destination_stop_sequence: 7</span> <span class="kvp">scheduled_departure_at: 2026-12-14T16:20:00+00:00</span> <span class="kvp">scheduled_arrival_at: 2026-12-14T17:40:00+00:00</span> <span class="kvp">departure_diff_min: 0.0</span> <span class="kvp">arrival_diff_min: 0.0</span> </td>
+<td></td></tr>
+</tbody></table></div>
+
+
+</section>
+</div>
+
+<section class="card" id="necesidades" aria-labelledby="h-n"><h2 id="h-n"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="1.6"/><path d="M5 8.5l7 1.2 7-1.2M12 9.7v4.8l-3 6.5M12 14.5l3 6.5"/></svg>Necesidades de accesibilidad</h2>
+<dl class="kv"><dt>Ayuda técnica</dt><dd><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>No indicado</span></dd><dt>Perro guía</dt><dd>No</dd><dt>Movilidad reducida</dt><dd>No</dd><dt>Dificultad auditiva</dt><dd>No</dd><dt>Viaja solo/a</dt><dd>No</dd><dt>Equipaje</dt><dd>Mochila</dd><dt>Asistencia en origen</dt><dd>Solicitada, no confirmada</dd><dt>Asistencia en destino</dt><dd>Solicitada, no confirmada</dd></dl>
+<p class="muted small">Declaradas en la reserva. La asistencia solicitada no implica confirmación.</p>
+</section>
+
+<section class="card" id="paradas" aria-labelledby="h-p"><h2 id="h-p"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Próximas paradas</h2>
+<p class="empty"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Sin posición vigente del tren: no se pueden calcular las próximas paradas.</span></p>
+</section>
+
+<section class="card" id="accesibilidad" aria-labelledby="h-a"><h2 id="h-a"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="1.6"/><path d="M5 8.5l7 1.2 7-1.2M12 9.7v4.8l-3 6.5M12 14.5l3 6.5"/></svg>Estaciones y accesibilidad</h2>
+<p>Cobertura: <strong>Parcial</strong><br><span class="muted small">Los avisos publicados no cubren todas las instalaciones.</span></p>
+<p class="empty"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="1.6"/><path d="M5 8.5l7 1.2 7-1.2M12 9.7v4.8l-3 6.5M12 14.5l3 6.5"/></svg><span>Sin avisos de accesibilidad asociados. Esto no garantiza que no existan incidencias.</span></p>
+</section>
+</div>
+
+<section class="card" id="situacion" aria-labelledby="h-s"><div class="card-head"><h2 id="h-s"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Situación dinámica</h2><span class="muted small">Instantánea v1 · calculada a las 11:50:00</span></div>
+
+<p class="legend"><span>Cómo leer los valores sin dato vigente:</span><span class="val stale"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>Caducado</span><span class="val unpub"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>No publicada</span><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span></p>
+<div class="scroll"><table class="facts"><caption class="sr">Hechos de la situación del viaje, con su procedencia</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Procedencia (tipo · fuente)</th><th scope="col">Calidad</th><th scope="col">Antigüedad</th></tr></thead><tbody>
+<tr class="">
+<th scope="row">Salida programada</th>
+<td><strong>17:20 (14/12)</strong>
+
+</td>
+<td><span class="prov"><span class="tag">Programado</span><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Renfe · horarios (GTFS)</span></span></td>
+<td><span class="badge ok v-fresh">Vigente</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Llegada programada</th>
+<td><strong>18:40 (14/12)</strong>
+
+</td>
+<td><span class="prov"><span class="tag">Programado</span><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Renfe · horarios (GTFS)</span></span></td>
+<td><span class="badge ok v-fresh">Vigente</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Salida estimada</th>
+<td><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span>
+
+</td>
+<td><span class="prov"><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Renfe · actualizaciones de viaje</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Llegada estimada</th>
+<td><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span>
+
+</td>
+<td><span class="prov"><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Renfe · actualizaciones de viaje</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Retraso en salida</th>
+<td><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span>
+
+</td>
+<td><span class="prov"><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Renfe · actualizaciones de viaje</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Retraso en llegada</th>
+<td><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span>
+
+</td>
+<td><span class="prov"><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Renfe · actualizaciones de viaje</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Vía de salida</th>
+<td><span class="val unpub"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>No publicada</span>
+
+</td>
+<td><span class="prov"><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Adif · tablero de estación</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Vía de llegada</th>
+<td><span class="val unpub"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M8 12h8"/></svg>No publicada</span>
+
+</td>
+<td><span class="prov"><span class="tag src"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Adif · tablero de estación</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Posición del tren</th>
+<td><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span>
+<br><span class="note">Posición del tren; no es la ubicación del viajero.</span>
+</td>
+<td><span class="prov"><span class="muted">Sin procedencia</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr><tr class="">
+<th scope="row">Estado del servicio</th>
+<td><span class="val unk"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg>Desconocido</span>
+
+</td>
+<td><span class="prov"><span class="muted">Sin procedencia</span></span></td>
+<td><span class="badge neutral v-unknown">Desconocida</span></td><td><span class="age"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sin observación</span></td></tr>
+</tbody></table></div>
+
+</section>
+
+<section class="card" id="linea" aria-labelledby="h-t"><h2 id="h-t"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Línea temporal</h2>
+<ol class="timeline">
+<li class="t-comm">
+  <span class="time">11:50:00</span>
+  <span class="node"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span>
+  <div class="body">
+    <div class="ttl"><strong>Comunicación simulada (Consulta manual): completada</strong><span class="tag">Comunicación</span><span class="badge neutral v-info">Informativa</span></div>
+    <div class="det">kind: MANUAL_QUERY; status: COMPLETED; channel: VOICE_MOCK; delivery_confirmation: UNKNOWN; summary: Llamada simulada no contestada (interacción ficticia).; event_id: None; proposed_updates: []</div>
+    <div class="det"><a href="com-54.html">Ver comunicación →</a></div>
+  </div>
+</li></ol>
+
+</section>
+
+
+
+</main>
+<footer class="foot"><div class="foot-in">
+  <span class="mode-badge">BETA / DEMO</span>
+  <span>Beta con datos sintéticos. Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales. <strong>Prototipo de hackathon: no es un servicio oficial de Renfe.</strong></span>
+  <span class="small">Renfe y su logotipo son marcas de su titular.</span>
+</div></footer>
+</body>
+</html>

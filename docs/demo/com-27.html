@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b064b">
+<title>Comunicación · Contigo · CRM (beta)</title>
+<link rel="icon" href="static/brand/isotipo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/app.css">
+
+</head>
+<body><div role="note" style="background:#2a0322;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Demostración estática de solo lectura · Prototipo de hackathon, no es un servicio oficial de Renfe · Datos de ejemplo · <a style="color:#f3c4e8" href="../index.html">Volver a la portada</a></div>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="index.html" aria-label="Contigo · CRM, ir a inicio"><img class="brand-iso" src="static/brand/isotipo.svg" alt="" width="34" height="34"><img class="brand-logo" src="static/brand/logo.svg" alt="Renfe" width="65" height="25"><span class="brand-sub">Contigo · CRM</span></a>
+    <span class="mode-badge" title="Versión beta en modo Demo"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>BETA / DEMO</span>
+    <span class="clock"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hora virtual (Madrid)</span> <strong>14/12/2026 11:50:00</strong></span>
+    <span class="user"><span class="who"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>demo · Administrador</span>
+      </span>
+  </div>
+  
+  <nav aria-label="Principal" class="nav"><div class="nav-in">
+    <a href="viajeros.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></svg>Viajeros</a>
+    <a href="viajes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14h.01M15 14h.01M8 21l2-4M16 21l-2-4"/></svg>Viajes</a>
+    <a href="coms.html" aria-current="page"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Comunicaciones</a>
+    <span class="aux" role="group" aria-label="Vistas auxiliares">
+      <a href="index.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg>Inicio</a>
+      <a href="fuentes.html" ><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg>Fuentes</a>
+    </span>
+  </div></nav>
+  
+</header>
+<div id="avisos" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1">
+
+<p class="crumbs"><a href="coms.html"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Comunicaciones</a> · <a href="viaje-2.html">Ver viaje Regional 15000</a> · <a href="viajero-14.html">Joaquín Castro Fernández</a></p>
+<div class="head"><h1>Comunicación · Consulta manual</h1><span class="badge neutral v-info">Informativa</span><span class="tag sim"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg>Simulada</span></div>
+<p class="sim-banner"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.2 8.6A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.4L14 9V3M7.5 15h9"/></svg><span><strong>Comunicación simulada.</strong> No se ha contactado con ningún viajero real.</span></p>
+
+<div class="layout-2">
+<section class="card" aria-labelledby="h-res"><h2 id="h-res"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Resultado</h2>
+<div class="status-hero answered">
+<svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>
+<div><p class="status-line completed"><span class="badge ok v-completed">Completada</span>
+</p></div>
+</div>
+<dl class="kv"><dt>Hora</dt><dd>14/12/2026 11:50:00</dd><dt>Canal</dt><dd>Voz simulada</dd>
+<dt>Confirmación</dt><dd>Sin confirmar</dd><dt>Resumen</dt><dd>Llamada simulada no contestada (interacción ficticia).</dd>
+<dt>Seguimiento</dt><dd>Ninguno</dd><dt>Correlación (mock)</dt><dd><code>mock-244017e707c3</code></dd></dl></section>
+
+<section class="card" aria-labelledby="h-upd"><h2 id="h-upd"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Propuestas de actualización</h2>
+<p class="empty"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>Ninguna propuesta.</span></p></section>
+</div>
+
+<section class="card" aria-labelledby="h-chg"><h2 id="h-chg"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v6h6"/><path d="M5 15a7.5 7.5 0 1 0 1.8-7.8L4 10"/></svg>Cambio que la motivó</h2>
+<p class="empty"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>Sin cambio asociado (comunicación manual o de seguimiento).</span></p></section>
+
+<section class="card" aria-labelledby="h-att"><h2 id="h-att"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12 20 4l-5 16-3.5-6.5z"/><path d="M11.5 13.5 20 4"/></svg>Intentos</h2>
+<div class="scroll"><table><caption class="sr">Intentos de entrega</caption><thead><tr><th scope="col">Nº</th><th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Resultado</th><th scope="col">Correlación</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>11:50:00</td><td>11:50:00</td><td>Enviada (sin respuesta)</td><td><code>manual:cc87be4e-10fd-472e-b6b4-46ad89f66fc9:86aba019-f28d-46cc-9df2-17eb56908ee7</code></td></tr><tr><th scope="row">2</th><td>11:50:00</td><td>11:50:00</td><td>NOT_ANSWERED</td><td><code>manual:cc87be4e-10fd-472e-b6b4-46ad89f66fc9:86aba019-f28d-46cc-9df2-17eb56908ee7</code></td></tr></tbody></table></div>
+</section>
+
+<section class="card" aria-labelledby="h-ctx"><h2 id="h-ctx"><svg class="i " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Contexto exacto enviado</h2>
+<details open><summary>agent-context (agent-context.v1)</summary><pre>{
+  &#34;schema_version&#34;: &#34;agent-context.v1&#34;,
+  &#34;mode&#34;: &#34;DEMO&#34;,
+  &#34;as_of&#34;: &#34;2026-12-14T10:50:00+00:00&#34;,
+  &#34;journey_id&#34;: &#34;cc87be4e-10fd-472e-b6b4-46ad89f66fc9&#34;,
+  &#34;traveler_id&#34;: &#34;f48ba66f-eca8-44fe-8597-d919d4ac4779&#34;,
+  &#34;snapshot_version&#34;: 1,
+  &#34;traveler&#34;: {
+    &#34;first_name&#34;: &#34;Joaquín&#34;,
+    &#34;language&#34;: &#34;es-ES&#34;,
+    &#34;speech&#34;: {},
+    &#34;accessibility&#34;: {
+      &#34;visual_assistance_requested&#34;: true,
+      &#34;needs_station_guidance&#34;: false,
+      &#34;repeat_critical_details&#34;: true,
+      &#34;reduced_mobility&#34;: false,
+      &#34;hearing_difficulty&#34;: false,
+      &#34;travels_alone&#34;: true,
+      &#34;luggage&#34;: &#34;Bolso de mano&#34;,
+      &#34;age&#34;: 71,
+      &#34;declared_condition&#34;: &#34;Baja visión&#34;,
+      &#34;technical_aid&#34;: &#34;Bastón blanco&#34;,
+      &#34;guide_dog&#34;: false
+    },
+    &#34;accessibility_needs&#34;: {
+      &#34;technical_aid&#34;: &#34;Bastón blanco&#34;,
+      &#34;guide_dog&#34;: false,
+      &#34;reduced_mobility&#34;: false,
+      &#34;hearing_difficulty&#34;: false,
+      &#34;travels_alone&#34;: true,
+      &#34;luggage&#34;: &#34;Bolso de mano&#34;,
+      &#34;assistance_requested_origin&#34;: &#34;NOT_REQUESTED&#34;,
+      &#34;assistance_requested_destination&#34;: &#34;NOT_REQUESTED&#34;
+    }
+  },
+  &#34;sources&#34;: {
+    &#34;RENFE_POSITIONS&#34;: {
+      &#34;status&#34;: &#34;STALE&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;error&#34;: null
+    },
+    &#34;RENFE_TRIP_UPDATES&#34;: {
+      &#34;status&#34;: &#34;STALE&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;error&#34;: null
+    },
+    &#34;RENFE_ALERTS&#34;: {
+      &#34;status&#34;: &#34;STALE&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;error&#34;: null
+    },
+    &#34;ADIF_STATION_BOARD&#34;: {
+      &#34;status&#34;: &#34;STALE&#34;,
+      &#34;last_ok_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;last_fetch_at&#34;: &#34;2026-12-14T10:42:00+00:00&#34;,
+      &#34;error&#34;: null
+    }
+  },
+  &#34;journey&#34;: {
+    &#34;train_number&#34;: &#34;15000&#34;,
+    &#34;train_type&#34;: &#34;Regional&#34;,
+    &#34;origin&#34;: &#34;Tarragona&#34;,
+    &#34;destination&#34;: &#34;Vilanova i la Geltrú&#34;,
+    &#34;coach&#34;: &#34;7&#34;,
+    &#34;seat&#34;: &#34;6B&#34;,
+    &#34;seat_spoken_es&#34;: &#34;seis, letra B&#34;,
+    &#34;booked_departure_at&#34;: &#34;2026-12-14T04:56:00+00:00&#34;,
+    &#34;booked_arrival_at&#34;: &#34;2026-12-14T05:32:00+00:00&#34;,
+    &#34;lifecycle&#34;: &#34;MONITORING&#34;,
+    &#34;traveler_progress&#34;: &#34;UNKNOWN&#34;,
+    &#34;scheduled_departure_at&#34;: {
+      &#34;value&#34;: &#34;2026-12-14T04:56:00+00:00&#34;,
+      &#34;source&#34;: &#34;RENFE_GTFS_STATIC&#34;,
+      &#34;source_ref&#34;: &#34;gtfs:1500012026-12-13:3&#34;,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;SCHEDULED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;scheduled_arrival_at&#34;: {
+      &#34;value&#34;: &#34;2026-12-14T05:32:00+00:00&#34;,
+      &#34;source&#34;: &#34;RENFE_GTFS_STATIC&#34;,
+      &#34;source_ref&#34;: &#34;gtfs:1500012026-12-13:7&#34;,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;FRESH&#34;,
+      &#34;kind&#34;: &#34;SCHEDULED&#34;,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;estimated_departure_at&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;estimated_arrival_at&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;departure_delay_s&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;arrival_delay_s&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;RENFE_TRIP_UPDATES&#34;,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;departure_track&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;ADIF_STATION_BOARD&#34;,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;arrival_track&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: &#34;ADIF_STATION_BOARD&#34;,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;train_position&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: null,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;service_status&#34;: {
+      &#34;value&#34;: null,
+      &#34;source&#34;: null,
+      &#34;source_ref&#34;: null,
+      &#34;source_timestamp&#34;: null,
+      &#34;observed_at&#34;: null,
+      &#34;fetched_at&#34;: null,
+      &#34;valid_until&#34;: null,
+      &#34;quality&#34;: &#34;UNKNOWN&#34;,
+      &#34;kind&#34;: null,
+      &#34;coverage&#34;: &#34;UNKNOWN&#34;,
+      &#34;mode&#34;: &#34;DEMO&#34;,
+      &#34;conflicting&#34;: null,
+      &#34;last_known_value&#34;: null,
+      &#34;note&#34;: null
+    },
+    &#34;alerts&#34;: [],
+    &#34;assistance_status&#34;: &#34;NOT_REQUESTED&#34;,
+    &#34;assistance_destination_status&#34;: &#34;NOT_REQUESTED&#34;,
+    &#34;accessibility_coverage&#34;: &#34;PARTIAL&#34;,
+    &#34;temporal_state&#34;: {
+      &#34;state&#34;: &#34;FINISHED&#34;,
+      &#34;label_es&#34;: &#34;Finalizado (según horario programado)&#34;,
+      &#34;basis&#34;: &#34;SCHEDULED&#34;,
+      &#34;evidence&#34;: {
+        &#34;departure_at&#34;: &#34;2026-12-14T04:56:00+00:00&#34;,
+        &#34;departure_basis&#34;: &#34;SCHEDULED&#34;,
+        &#34;arrival_at&#34;: &#34;2026-12-14T05:32:00+00:00&#34;,
+        &#34;arrival_basis&#34;: &#34;SCHEDULED&#34;,
+        &#34;text&#34;: &#34;Hora de llegada superada; no confirma el desembarque.&#34;
+      }
+    },
+    &#34;next_stops&#34;: []
+  },
+  &#34;event&#34;: null,
+  &#34;restrictions&#34;: [
+    &#34;DO_NOT_INVENT_TRACK&#34;,
+    &#34;DO_NOT_CONFIRM_ASSISTANCE&#34;,
+    &#34;NO_REAL_CALLS&#34;
+  ]
+}</pre></details></section>
+
+</main>
+<footer class="foot"><div class="foot-in">
+  <span class="mode-badge">BETA / DEMO</span>
+  <span>Beta con datos sintéticos. Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales. <strong>Prototipo de hackathon: no es un servicio oficial de Renfe.</strong></span>
+  <span class="small">Renfe y su logotipo son marcas de su titular.</span>
+</div></footer>
+</body>
+</html>

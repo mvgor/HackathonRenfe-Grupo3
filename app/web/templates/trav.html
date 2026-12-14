@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}{{ t.full_name }}{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="/viajeros">{{ m.icon('back') }}Viajeros</a></p>
 <div class="head"><h1>{{ t.full_name }}</h1>{{ m.badge(t.service_status, 'service') }}</div>
-<p class="muted"><a href="/viajeros">← Viajeros</a></p>
-<section class="card" aria-labelledby="h-d"><h2 id="h-d">Datos y preferencias</h2>
+<section class="card" aria-labelledby="h-d"><h2 id="h-d">{{ m.icon('user') }}Datos y preferencias</h2>
 {% if can_write %}
 <form method="post" action="/viajeros/{{ t.id }}/editar" class="form">{{ m.csrf_field() }}<input type="hidden" name="version" value="{{ t.version }}">
 <div class="grid">
@@ -11,13 +11,13 @@
   <div><label for="phone_e164">Teléfono</label><input id="phone_e164" name="phone_e164" inputmode="tel" value="{{ t.phone_e164 or '' }}"></div>
   <div><label for="email">Correo</label><input id="email" name="email" type="email" value="{{ t.email or '' }}"></div>
   <div><label for="preferred_language">Idioma</label><select id="preferred_language" name="preferred_language">{% for k, v in langs %}<option value="{{ k }}" {{ 'selected' if t.preferred_language == k }}>{{ v }}</option>{% endfor %}</select></div>
-  <div><label for="contact_permission">Permiso de contacto</label><select id="contact_permission" name="contact_permission">{% for c in perms %}<option value="{{ c.value }}" {{ 'selected' if t.contact_permission == c %}>{{ c.value|es('perm') }}</option>{% endfor %}</select></div>
+  <div><label for="contact_permission">Permiso de contacto</label><select id="contact_permission" name="contact_permission">{% for c in perms %}<option value="{{ c.value }}" {{ 'selected' if t.contact_permission == c }}>{{ c.value|es('perm') }}</option>{% endfor %}</select></div>
   <div><label for="pace">Ritmo de locución</label><select id="pace" name="pace"><option value="normal">Normal</option><option value="slow" {{ 'selected' if speech.get('pace') == 'slow' }}>Lento</option></select></div>
 </div>
 <label class="check"><input type="checkbox" name="spell_seat" {{ 'checked' if speech.get('spell_seat') }}> Deletrear el asiento</label>
 <label class="check"><input type="checkbox" name="repeat_critical_details" {{ 'checked' if access.get('repeat_critical_details') }}> Repetir datos críticos</label>
 <p class="muted">Versión {{ t.version }}. Si otra persona edita a la vez, se avisará del conflicto.</p>
-<button class="btn" type="submit">Guardar cambios</button>
+<div class="actions"><button class="btn" type="submit">{{ m.icon('check') }}Guardar cambios</button></div>
 </form>
 {% else %}
 <dl class="kv"><dt>Teléfono</dt><dd>{{ phone or '—' }}</dd><dt>Correo</dt><dd>{{ email or '—' }}</dd><dt>Idioma</dt><dd>{{ t.preferred_language|es('lang') }}</dd>
@@ -27,19 +27,19 @@
 {% if can_write %}<p class="muted">Permiso de contacto actual: {{ m.badge(t.contact_permission, 'perm') }}. Teléfono visible solo para administradores y operadores.</p>{% endif %}
 </section>
 
-<section class="card" aria-labelledby="h-v"><h2 id="h-v">Historial de viajes</h2>
-{% if journeys %}<table><thead><tr><th scope="col">Tren</th><th scope="col">Fecha</th><th scope="col">Ruta</th><th scope="col">Estado</th></tr></thead><tbody>
-{% for j in journeys %}<tr><th scope="row"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th><td>{{ j.booked_departure_at|local }}</td><td>{{ j.origin_station.name }} → {{ j.destination_station.name }}</td><td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td></tr>{% endfor %}</tbody></table>
-{% else %}<p class="empty">Sin viajes.</p>{% endif %}
-{% if can_write %}<a class="btn secondary" href="/viajes/nuevo?viajero={{ t.id }}">Añadir viaje</a>{% endif %}</section>
+<section class="card" aria-labelledby="h-v"><h2 id="h-v">{{ m.icon('train') }}Historial de viajes</h2>
+{% if journeys %}<div class="scroll"><table><caption class="sr">Historial de viajes</caption><thead><tr><th scope="col">Tren</th><th scope="col">Fecha</th><th scope="col">Ruta</th><th scope="col">Estado</th></tr></thead><tbody>
+{% for j in journeys %}<tr><th scope="row"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th><td>{{ j.booked_departure_at|local }}</td><td>{{ j.origin_station.name }} → {{ j.destination_station.name }}</td><td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ m.empty('Este viajero aún no tiene viajes.', 'train') }}{% endif %}
+{% if can_write %}<div class="actions"><a class="btn secondary" href="/viajes/nuevo?viajero={{ t.id }}">{{ m.icon('plus') }}Añadir viaje</a></div>{% endif %}</section>
 
-<section class="card" aria-labelledby="h-c"><h2 id="h-c">Comunicaciones recientes</h2>
-{% if comms %}<table><thead><tr><th scope="col">Hora</th><th scope="col">Tipo</th><th scope="col">Prioridad</th><th scope="col">Estado</th></tr></thead><tbody>
-{% for c in comms %}<tr><th scope="row"><a href="/comunicaciones/{{ c.id }}">{{ c.occurred_at|local }}</a></th><td>{{ c.event.type|es('event') if c.event else c.kind|es('kind') }}</td><td>{{ m.badge(c.priority, 'priority') }}</td><td>{{ m.badge(c.status, 'comm') }}</td></tr>{% endfor %}</tbody></table>
-{% else %}<p class="empty">Sin comunicaciones.</p>{% endif %}</section>
+<section class="card" aria-labelledby="h-c"><h2 id="h-c">{{ m.icon('chat') }}Comunicaciones recientes</h2>
+{% if comms %}<div class="scroll"><table><caption class="sr">Comunicaciones recientes</caption><thead><tr><th scope="col">Hora</th><th scope="col">Tipo</th><th scope="col">Prioridad</th><th scope="col">Estado</th></tr></thead><tbody>
+{% for c in comms %}<tr><th scope="row"><a href="/comunicaciones/{{ c.id }}">{{ c.occurred_at|local }}</a></th><td>{{ c.event.type|es('event') if c.event else c.kind|es('kind') }}</td><td>{{ m.badge(c.priority, 'priority') }}</td><td>{{ m.badge(c.status, 'comm') }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ m.empty('Sin comunicaciones con este viajero.', 'chat') }}{% endif %}</section>
 
 {% if can_write and t.service_status.value != 'ARCHIVED' %}
-<section class="card"><h2>Archivar viajero</h2>
-<form method="post" action="/viajeros/{{ t.id }}/archivar" data-confirm="¿Archivar a este viajero? Dejará de estar activo.">{{ m.csrf_field() }}<input type="hidden" name="version" value="{{ t.version }}"><button class="btn danger" type="submit">Archivar</button></form></section>
+<section class="card" aria-labelledby="h-arch"><h2 id="h-arch">Archivar viajero</h2><p class="muted">Deja de estar activo; su historial se conserva.</p>
+<form method="post" action="/viajeros/{{ t.id }}/archivar" data-confirm="¿Archivar a este viajero? Dejará de estar activo.">{{ m.csrf_field() }}<input type="hidden" name="version" value="{{ t.version }}"><button class="btn danger" type="submit">{{ m.icon('x') }}Archivar</button></form></section>
 {% endif %}
 {% endblock %}

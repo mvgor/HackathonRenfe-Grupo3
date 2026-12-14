@@ -1,22 +1,33 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Comunicación{% endblock %}
 {% block content %}
-<div class="head"><h1>Comunicación · {{ c.event.type|es('event') if c.event else c.kind|es('kind') }}</h1>{{ m.badge(c.priority, 'priority') }}{% if c.mode.value == 'DEMO' %}<span class="tag">Simulada</span>{% endif %}</div>
-<p class="muted"><a href="/comunicaciones">← Comunicaciones</a> · <a href="/viajes/{{ c.journey_id }}">Ver viaje {{ c.journey.train_type }} {{ c.journey.train_number }}</a> · <a href="/viajeros/{{ c.traveler_id }}">{{ c.traveler.full_name }}</a></p>
-<section class="card"><h2>Resultado</h2>
-<p class="status-line {{ c.status.value|lower }}">{{ m.badge(c.status, 'comm') }}
-{% if c.status.value == 'SUBMITTED' %} <strong>Enviada al agente: aún no hay respuesta.</strong>{% elif c.status.value == 'ANSWERED' %} <strong>Contestada.</strong> {% endif %}</p>
+<p class="crumbs"><a href="/comunicaciones">{{ m.icon('back') }}Comunicaciones</a> · <a href="/viajes/{{ c.journey_id }}">Ver viaje {{ c.journey.train_type }} {{ c.journey.train_number }}</a> · <a href="/viajeros/{{ c.traveler_id }}">{{ c.traveler.full_name }}</a></p>
+<div class="head"><h1>Comunicación · {{ c.event.type|es('event') if c.event else c.kind|es('kind') }}</h1>{{ m.badge(c.priority, 'priority') }}{% if c.mode.value == 'DEMO' %}<span class="tag sim">{{ m.icon('flask') }}Simulada</span>{% endif %}</div>
+{% if c.mode.value == 'DEMO' %}<p class="sim-banner">{{ m.icon('flask') }}<span><strong>Comunicación simulada.</strong> No se ha contactado con ningún viajero real.</span></p>{% endif %}
+{% set sv = c.status.value %}
+<div class="layout-2">
+<section class="card" aria-labelledby="h-res"><h2 id="h-res">{{ m.icon('chat') }}Resultado</h2>
+<div class="status-hero {{ 'submitted' if sv == 'SUBMITTED' else ('answered' if sv in ('ANSWERED', 'COMPLETED') else ('failed' if sv in ('FAILED', 'UNKNOWN_DELIVERY') else '')) }}">
+{% if sv == 'SUBMITTED' %}{{ m.icon('send') }}{% elif sv in ('ANSWERED', 'COMPLETED') %}{{ m.icon('check-c') }}{% elif sv in ('FAILED', 'UNKNOWN_DELIVERY') %}{{ m.icon('alert') }}{% else %}{{ m.icon('info') }}{% endif %}
+<div><p class="status-line {{ sv|lower }}">{{ m.badge(c.status, 'comm') }}
+{% if sv == 'SUBMITTED' %} <strong>Enviada al agente: aún no hay respuesta.</strong>{% elif sv == 'ANSWERED' %} <strong>Contestada.</strong> {% endif %}</p></div>
+</div>
 <dl class="kv"><dt>Hora</dt><dd>{{ c.occurred_at|local('%d/%m/%Y %H:%M:%S') }}</dd><dt>Canal</dt><dd>{{ c.channel|es('channel') }}</dd>
 <dt>Confirmación</dt><dd>{{ c.delivery_confirmation|es('delivery') }}</dd><dt>Resumen</dt><dd>{{ c.summary or '—' }}</dd>
-<dt>Seguimiento</dt><dd>{{ c.follow_up or 'Ninguno' }}</dd><dt>Correlación (mock)</dt><dd>{{ c.provider_call_id or '—' }}</dd></dl></section>
-<section class="card"><h2>Cambio que la motivó</h2>
-{% if previous or current %}<div class="two"><div><h3>Antes</h3><pre>{{ previous or '—' }}</pre></div><div><h3>Ahora</h3><pre>{{ current or '—' }}</pre></div></div>{% else %}<p class="empty">Sin cambio asociado (comunicación manual o de seguimiento).</p>{% endif %}</section>
-<section class="card"><h2>Intentos</h2>
-{% if c.attempts %}<table><thead><tr><th scope="col">Nº</th><th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Resultado</th><th scope="col">Correlación</th></tr></thead><tbody>
-{% for a in c.attempts %}<tr><th scope="row">{{ a.attempt_no }}</th><td>{{ a.started_at|local('%H:%M:%S') }}</td><td>{{ a.finished_at|local('%H:%M:%S') if a.finished_at else '—' }}</td><td>{{ a.result|es('comm') }}</td><td>{{ a.correlation_id }}</td></tr>{% endfor %}</tbody></table>
-{% else %}<p class="empty">Sin intentos registrados.</p>{% endif %}</section>
-<section class="card"><h2>Propuestas de actualización</h2>
-{% if updates %}<ul>{% for u in updates %}<li>{% if u is mapping %}<code>{{ u.get('field') }}</code> = {{ u.get('value') }} — {% if u.get('applied') is true or u.get('status') == 'APPLIED' %}<strong>Aplicada</strong>{% elif u.get('applied') is false or u.get('status') in ('REJECTED','PENDING') %}<strong>No aplicada</strong>{% else %}<strong>Sin resolver</strong>{% endif %}{% if u.get('reason') %} ({{ u.get('reason') }}){% endif %}{% else %}<pre>{{ u }}</pre>{% endif %}</li>{% endfor %}</ul>
-{% else %}<p class="empty">Ninguna propuesta.</p>{% endif %}</section>
-<section class="card"><h2>Contexto exacto enviado</h2>
-{% if context %}<details open><summary>agent-context ({{ c.payload_version }})</summary><pre>{{ context }}</pre></details>{% else %}<p class="empty">No se envió contexto.</p>{% endif %}</section>
+<dt>Seguimiento</dt><dd>{{ c.follow_up or 'Ninguno' }}</dd><dt>Correlación (mock)</dt><dd><code>{{ c.provider_call_id or '—' }}</code></dd></dl></section>
+
+<section class="card" aria-labelledby="h-upd"><h2 id="h-upd">{{ m.icon('list') }}Propuestas de actualización</h2>
+{% if updates %}<ul class="alerts">{% for u in updates %}<li>{% if u is mapping %}{% set ok = u.get('applied') is true or u.get('status') == 'APPLIED' %}{% set no = u.get('applied') is false or u.get('status') in ('REJECTED','PENDING') %}<div class="alert {{ 'ok' if ok else ('warn' if no else 'neutral') }}"><code>{{ u.get('field') }}</code> = {{ u.get('value') }} — {% if ok %}<strong>✓ Aplicada</strong>{% elif no %}<strong>! No aplicada</strong>{% else %}<strong>? Sin resolver</strong>{% endif %}{% if u.get('reason') %} ({{ u.get('reason') }}){% endif %}</div>{% else %}<pre>{{ u }}</pre>{% endif %}</li>{% endfor %}</ul>
+{% else %}{{ m.empty('Ninguna propuesta.') }}{% endif %}</section>
+</div>
+
+<section class="card" aria-labelledby="h-chg"><h2 id="h-chg">{{ m.icon('reset') }}Cambio que la motivó</h2>
+{% if previous or current %}<div class="two"><div><h3>Antes</h3><pre>{{ previous or '—' }}</pre></div><div><h3>Ahora</h3><pre>{{ current or '—' }}</pre></div></div>{% else %}{{ m.empty('Sin cambio asociado (comunicación manual o de seguimiento).') }}{% endif %}</section>
+
+<section class="card" aria-labelledby="h-att"><h2 id="h-att">{{ m.icon('send') }}Intentos</h2>
+{% if c.attempts %}<div class="scroll"><table><caption class="sr">Intentos de entrega</caption><thead><tr><th scope="col">Nº</th><th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Resultado</th><th scope="col">Correlación</th></tr></thead><tbody>
+{% for a in c.attempts %}<tr><th scope="row">{{ a.attempt_no }}</th><td>{{ a.started_at|local('%H:%M:%S') }}</td><td>{{ a.finished_at|local('%H:%M:%S') if a.finished_at else '—' }}</td><td>{{ a.result|es('comm') }}</td><td><code>{{ a.correlation_id }}</code></td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ m.empty('Sin intentos registrados.') }}{% endif %}</section>
+
+<section class="card" aria-labelledby="h-ctx"><h2 id="h-ctx">{{ m.icon('search') }}Contexto exacto enviado</h2>
+{% if context %}<details open><summary>agent-context ({{ c.payload_version }})</summary><pre>{{ context }}</pre></details>{% else %}{{ m.empty('No se envió contexto.') }}{% endif %}</section>
 {% endblock %}

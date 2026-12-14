@@ -72,7 +72,9 @@ Hay una prueba de humo por módulo. El guion completo se ha comprobado a mano de
 
 ## Marca
 
-La cabecera usa el nombre en texto. Para mostrar el logotipo oficial, coloca el archivo en
-`app/web/static/brand/logo.svg` (ver el README de esa carpeta).
+La interfaz usa el logotipo y el isotipo de la nueva identidad de Renfe, tomados de
+Wikimedia Commons, y el morado corporativo `#5B064B`. Origen, licencia y fuentes de cada
+archivo están en [app/web/static/brand/README.md](app/web/static/brand/README.md). El
+logotipo y la marca son propiedad de Renfe; aquí se usan en un prototipo de hackathon.
 
 Datos de Renfe bajo licencia CC BY 4.0 cuando se usen las fuentes reales.

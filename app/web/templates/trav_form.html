@@ -1,7 +1,9 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Nuevo viajero{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="/viajeros">{{ m.icon('back') }}Viajeros</a></p>
 <h1>Nuevo viajero</h1>
 {{ m.errors_box(errors) }}
+<p class="lead">Los campos marcados con * son obligatorios.</p>
 <form class="card form" method="post" action="/viajeros/nuevo">{{ m.csrf_field() }}
   <div class="grid">
   <div><label for="first_name">Nombre *</label><input id="first_name" name="first_name" required value="{{ form.get('first_name','') }}"></div>
@@ -15,6 +17,6 @@
   </div>
   <label class="check"><input type="checkbox" name="spell_seat" {{ 'checked' if form.get('spell_seat') }}> Deletrear el asiento</label>
   <label class="check"><input type="checkbox" name="repeat_critical_details" {{ 'checked' if form.get('repeat_critical_details') }}> Repetir datos críticos</label>
-  <div class="actions"><button class="btn" type="submit">Crear viajero</button><a href="/viajeros">Cancelar</a></div>
+  <div class="actions"><button class="btn" type="submit">{{ m.icon('check') }}Crear viajero</button><a href="/viajeros">Cancelar</a></div>
 </form>
 {% endblock %}

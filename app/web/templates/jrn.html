@@ -1,81 +1,122 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}{{ j.train_type }} {{ j.train_number }}{% endblock %}
 {% block content %}
-<p class="muted"><a href="/viajes">← Viajes</a></p>
-<div class="head"><h1>Viaje · {{ j.train_type }} {{ j.train_number }}</h1><span class="mode-chip">{{ mode }}</span>{{ m.badge(j.lifecycle, 'lifecycle') }}</div>
-<p class="route"><strong>{{ j.origin_station.name }}</strong> {{ j.booked_departure_at|hm }} contratada{% if summary.estimated_departure_at %} / {{ summary.estimated_departure_at|hm }} estimada{% endif %}
- → <strong>{{ j.destination_station.name }}</strong> {{ j.booked_arrival_at|hm }} · <a href="/viajeros/{{ j.traveler_id }}">{{ j.traveler.full_name }}</a></p>
-<p>Vía origen: <strong>{{ summary.departure_track_text }}</strong> · Vía destino: <strong>{{ summary.arrival_track_text }}</strong> · Retraso en salida: <strong>{{ summary.delay_text }}</strong></p>
+<p class="crumbs"><a href="/viajes">{{ m.icon('back') }}Viajes</a></p>
+{% set dt = summary.delay_text %}
+{% set dcls = 'stale' if dt == 'Caducado' else ('unk' if dt in ('Desconocido', '—') else ('late' if dt.startswith('+') else 'ontime')) %}
+<article class="ticket" aria-labelledby="h-trip">
+  <div class="ticket-top">
+    <h1 id="h-trip">{{ m.icon('ticket', 'lg') }}<span>Viaje · {{ j.train_type }} {{ j.train_number }}</span></h1>
+    <span class="mode-chip">{{ mode }}</span>{{ m.badge(j.lifecycle, 'lifecycle') }}
+  </div>
+  <div class="ticket-route">
+    <div class="stop org">
+      <span class="lbl">Origen</span>
+      <span class="name">{{ j.origin_station.name }}</span>
+      <span class="t">{{ j.booked_departure_at|hm }}</span>
+      <span class="t-sub">Salida contratada · {{ j.booked_departure_at|local('%d/%m/%Y') }}</span>
+      {% if summary.estimated_departure_at %}<span class="t-est">{{ m.icon('clock') }}Estimada {{ summary.estimated_departure_at|hm }}</span>{% endif %}
+    </div>
+    <div class="ticket-line" aria-hidden="true"><span class="rail"></span>{{ m.icon('arrow') }}<span class="rail"></span></div>
+    <div class="stop dst">
+      <span class="lbl">Destino</span>
+      <span class="name">{{ j.destination_station.name }}</span>
+      <span class="t">{{ j.booked_arrival_at|hm }}</span>
+      <span class="t-sub">Llegada contratada</span>
+    </div>
+  </div>
+  <div class="ticket-stats">
+    <div class="stat"><span class="lbl">Retraso en salida</span>
+      <span class="big {{ dcls }}">{% if dcls == 'stale' %}{{ m.icon('hourglass') }}{% elif dcls == 'unk' %}{{ m.icon('help') }}{% elif dcls == 'late' %}{{ m.icon('alert') }}{% else %}{{ m.icon('check') }}{% endif %}{{ dt }}</span></div>
+    {% for lbl, tv in (('Vía origen', summary.departure_track_text), ('Vía destino', summary.arrival_track_text)) %}
+    {% set tc = 'stale' if tv == 'Caducada' else ('unpub' if tv == 'No publicada' else ('unk' if tv == '—' else '')) %}
+    <div class="stat"><span class="lbl">{{ lbl }}</span>
+      <span class="big {{ tc }}">{% if tc == 'stale' %}{{ m.icon('hourglass') }}{% elif tc == 'unpub' %}{{ m.icon('minus') }}{% elif tc == 'unk' %}{{ m.icon('help') }}{% endif %}{{ 'Sin datos' if tv == '—' else tv }}</span></div>
+    {% endfor %}
+    <div class="stat"><span class="lbl">Viajero</span><span class="big sm">{{ m.icon('user') }}<a href="/viajeros/{{ j.traveler_id }}">{{ j.traveler.full_name }}</a></span></div>
+  </div>
+</article>
 {{ m.errors_box(errors) }}
 
 <div class="actions bar">
-  <a class="btn secondary" href="?contexto=1#contexto">Ver contexto del agente</a>
-  <a class="btn secondary" href="#matching">Revisar matching</a>
+  <a class="btn secondary" href="?contexto=1#contexto">{{ m.icon('search') }}Ver contexto del agente</a>
+  <a class="btn secondary" href="#matching">{{ m.icon('list') }}Revisar matching</a>
   {% if can_write and is_demo and not closed %}
   <form method="post" action="/viajes/{{ j.id }}/simular" class="inline">{{ m.csrf_field() }}
     <label for="scenario" class="sr">Escenario de simulación</label>
     <select id="scenario" name="scenario">{% for k, v in scenarios.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
-    <button class="btn" type="submit">Simular comunicación</button></form>
+    <button class="btn" type="submit">{{ m.icon('flask') }}Simular comunicación</button></form>
   {% endif %}
   {% if can_write and not closed %}
-  <form method="post" action="/viajes/{{ j.id }}/cerrar" class="inline" data-confirm="¿Cerrar el acompañamiento de este viaje?">{{ m.csrf_field() }}<button class="btn danger" type="submit">Cerrar acompañamiento</button></form>
+  <form method="post" action="/viajes/{{ j.id }}/cerrar" class="inline" data-confirm="¿Cerrar el acompañamiento de este viaje?">{{ m.csrf_field() }}<button class="btn danger" type="submit">{{ m.icon('x') }}Cerrar acompañamiento</button></form>
   {% endif %}
 </div>
 
-<section class="card" id="reserva" aria-labelledby="h-r"><h2 id="h-r">Reserva</h2>
+<div class="layout-2">
+<div>
+<section class="card" id="reserva" aria-labelledby="h-r"><h2 id="h-r">{{ m.icon('ticket') }}Reserva</h2>
 <dl class="kv">
-<dt>Localizador</dt><dd>{{ j.booking_ref or '—' }}</dd>
+<dt>Localizador</dt><dd><strong>{{ j.booking_ref or '—' }}</strong></dd>
 <dt>Tren</dt><dd>{{ j.operator }} · {{ j.train_type }} {{ j.train_number }}</dd>
 <dt>Salida contratada</dt><dd>{{ j.booked_departure_at|local('%d/%m/%Y %H:%M') }} <span class="tag">Reserva</span></dd>
 <dt>Llegada contratada</dt><dd>{{ j.booked_arrival_at|local('%d/%m/%Y %H:%M') }} <span class="tag">Reserva</span></dd>
 <dt>Coche</dt><dd>{{ j.coach or 'No indicado' }}</dd>
 <dt>Asiento</dt><dd>{{ j.seat or 'No indicado' }}{% if seat_es %} · locución: «{{ seat_es }}»{% endif %}</dd>
-<dt>Asistencia en origen</dt><dd>{{ m.badge(j.assistance_origin, 'assist') }}{% if j.assistance_origin.value == 'REQUESTED' %} <span class="muted">Solicitada, no confirmada.</span>{% endif %}</dd>
-<dt>Asistencia en destino</dt><dd>{{ m.badge(j.assistance_destination, 'assist') }}{% if j.assistance_destination.value == 'REQUESTED' %} <span class="muted">Solicitada, no confirmada.</span>{% endif %}</dd>
-<dt>Progreso del viajero</dt><dd>{{ j.traveler_progress|es('progress') }} <span class="muted">(llegada del tren ≠ desembarque)</span></dd>
+<dt>Asistencia en origen</dt><dd>{{ m.badge(j.assistance_origin, 'assist') }}{% if j.assistance_origin.value == 'REQUESTED' %} <span class="muted small">Solicitada, no confirmada.</span>{% endif %}</dd>
+<dt>Asistencia en destino</dt><dd>{{ m.badge(j.assistance_destination, 'assist') }}{% if j.assistance_destination.value == 'REQUESTED' %} <span class="muted small">Solicitada, no confirmada.</span>{% endif %}</dd>
+<dt>Progreso del viajero</dt><dd>{{ j.traveler_progress|es('progress') }} <span class="muted small">(llegada del tren ≠ desembarque)</span></dd>
 </dl>
 <h3 id="matching">Matching con el servicio ferroviario</h3>
 <p>{{ m.badge(j.match_status, 'match') }}{% if j.service_instance_id %} Servicio asociado para el día {{ j.service_date|string }}.{% endif %}</p>
 {% if candidates %}
-<table><thead><tr><th scope="col">Candidato</th><th scope="col">Evidencia</th>{% if can_write %}<th scope="col">Acción</th>{% endif %}</tr></thead><tbody>
+<div class="scroll"><table><caption class="sr">Candidatos de matching</caption><thead><tr><th scope="col">Candidato</th><th scope="col">Evidencia</th>{% if can_write %}<th scope="col">Acción</th>{% endif %}</tr></thead><tbody>
 {% for c in candidates %}<tr><th scope="row">{{ c.id or 'Sin identificador' }}</th><td>{% for k, v in c.fields.items() %}<span class="kvp">{{ k }}: {{ v }}</span> {% endfor %}</td>
 {% if can_write %}<td>{% if c.id and ambiguous %}<form method="post" action="/viajes/{{ j.id }}/matching" data-confirm="¿Aprobar este candidato como servicio del viaje?">{{ m.csrf_field() }}<input type="hidden" name="approve" value="{{ c.id }}"><button class="btn" type="submit">Aprobar candidato</button></form>{% endif %}</td>{% endif %}</tr>{% endfor %}
-</tbody></table>
-{% elif ambiguous %}<p class="empty">Sin candidatos disponibles todavía.</p>{% endif %}
-{% if can_write and (ambiguous or not j.service_instance_id) %}<form method="post" action="/viajes/{{ j.id }}/matching">{{ m.csrf_field() }}<button class="btn secondary" type="submit">Reintentar matching</button></form>{% endif %}
-</section>
-
-<section class="card" id="situacion" aria-labelledby="h-s"><h2 id="h-s">Situación dinámica</h2>
-{% if snap %}
-<p class="muted">Instantánea v{{ snap.version }} · calculada a las {{ snap.as_of|local('%H:%M:%S') }}.</p>
-<div class="scroll"><table><caption class="sr">Hechos de la situación del viaje</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Tipo de dato</th><th scope="col">Fuente</th><th scope="col">Calidad</th><th scope="col">Observado</th></tr></thead><tbody>
-{% for r in rows %}<tr class="{{ 'stale' if r.stale }}">
-<th scope="row">{{ r.label }}</th>
-<td>{% if r.stale %}<strong>{{ r.text }}</strong>{% if r.last_known %}<br><span class="muted">Último valor conocido (solo auditoría): {{ r.last_known }}</span>{% endif %}
-{% elif r.unknown %}<span class="muted">{{ r.text }}</span>{% else %}{{ r.text }}{% endif %}
-{% if r.note %}<br><span class="note">{{ r.note }}</span>{% endif %}
-{% for c in r.conflicting %}<br><span class="note">Conflicto: {{ c.get('value') }} ({{ c.get('source')|es('source') }})</span>{% endfor %}</td>
-<td>{{ r.kind }}</td><td>{{ r.source }}</td><td>{{ m.badge(r.quality_raw, 'quality') }}</td><td>{{ r.age }}</td></tr>{% endfor %}
 </tbody></table></div>
-{% else %}<p class="empty">Este viaje aún no tiene situación calculada: el motor no ha procesado datos para él. Cuando el matching se resuelva y lleguen datos de las fuentes, aparecerán aquí.</p>{% endif %}
+{% elif ambiguous %}{{ m.empty('Sin candidatos disponibles todavía.', 'search') }}{% endif %}
+{% if can_write and (ambiguous or not j.service_instance_id) %}<form method="post" action="/viajes/{{ j.id }}/matching" class="actions">{{ m.csrf_field() }}<button class="btn secondary" type="submit">{{ m.icon('reset') }}Reintentar matching</button></form>{% endif %}
 </section>
+</div>
 
-<section class="card" id="accesibilidad" aria-labelledby="h-a"><h2 id="h-a">Estaciones y accesibilidad</h2>
-<p>Cobertura: <strong>{{ (snap.accessibility_coverage|es('coverage')) if snap else 'Parcial' }}</strong> <span class="muted">— los avisos publicados no cubren todas las instalaciones.</span></p>
+<section class="card" id="accesibilidad" aria-labelledby="h-a"><h2 id="h-a">{{ m.icon('access') }}Estaciones y accesibilidad</h2>
+<p>Cobertura: <strong>{{ (snap.accessibility_coverage|es('coverage')) if snap else 'Parcial' }}</strong><br><span class="muted small">Los avisos publicados no cubren todas las instalaciones.</span></p>
 {% if alerts %}<ul class="alerts">{% for a in alerts %}<li class="alert {{ a.status|tone }}">
-<strong>{{ alert_text(a) }}</strong>{% if a.station_name %} · {{ a.station_name }}{% endif %}
+<span class="alert-title">{% if a.status == 'CONFIRMED' %}{{ m.icon('x') }}{% elif a.status == 'REVIEW' %}{{ m.icon('alert') }}{% else %}{{ m.icon('help') }}{% endif %}<strong>{{ alert_text(a) }}</strong>{% if a.station_name %}<span>· {{ m.icon('pin') }} {{ a.station_name }}</span>{% endif %}</span>
 <div class="muted">{{ a.category|es('category') }} · Ámbito {{ a.network_scope|es('scope') }} · Fuente {{ a.source|es('source') }}{% if a.observed_at %} · observado {{ a.observed_at|local('%H:%M') }}{% endif %}</div>
 {% if a.header %}<div>{{ a.header }}</div>{% endif %}</li>{% endfor %}</ul>
-{% else %}<p class="empty">Sin avisos de accesibilidad asociados. Esto no garantiza que no existan incidencias.</p>{% endif %}
+{% else %}{{ m.empty('Sin avisos de accesibilidad asociados. Esto no garantiza que no existan incidencias.', 'access') }}{% endif %}
+</section>
+</div>
+
+<section class="card" id="situacion" aria-labelledby="h-s"><div class="card-head"><h2 id="h-s">{{ m.icon('db') }}Situación dinámica</h2>{% if snap %}<span class="muted small">Instantánea v{{ snap.version }} · calculada a las {{ snap.as_of|local('%H:%M:%S') }}</span>{% endif %}</div>
+{% if snap %}
+<p class="legend"><span>Cómo leer los valores sin dato vigente:</span><span class="val stale">{{ m.icon('hourglass') }}Caducado</span><span class="val unpub">{{ m.icon('minus') }}No publicada</span><span class="val unk">{{ m.icon('help') }}Desconocido</span></p>
+<div class="scroll"><table class="facts"><caption class="sr">Hechos de la situación del viaje, con su procedencia</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Procedencia (tipo · fuente)</th><th scope="col">Calidad</th><th scope="col">Antigüedad</th></tr></thead><tbody>
+{% for r in rows %}<tr class="{{ 'stale' if r.stale }}">
+<th scope="row">{{ r.label }}</th>
+<td>{% if r.stale %}<span class="val stale">{{ m.icon('hourglass') }}{{ r.text }}</span>{% if r.last_known %}<br><span class="muted small">Último valor conocido (solo auditoría): {{ r.last_known }}</span>{% endif %}
+{% elif r.unknown %}{% if r.text == 'No publicada' %}<span class="val unpub">{{ m.icon('minus') }}{{ r.text }}</span>{% else %}<span class="val unk">{{ m.icon('help') }}{{ r.text }}</span>{% endif %}{% else %}<strong>{{ r.text }}</strong>{% endif %}
+{% if r.note %}<br><span class="note">{{ r.note }}</span>{% endif %}
+{% for c in r.conflicting %}<br><span class="note">{{ m.icon('alert') }} Conflicto: {{ c.get('value') }} ({{ c.get('source')|es('source') }})</span>{% endfor %}</td>
+<td><span class="prov">{% if r.kind != '—' %}<span class="tag">{{ r.kind }}</span>{% endif %}{% if r.source != '—' %}<span class="tag src">{{ m.icon('db') }}{{ r.source }}</span>{% endif %}{% if r.kind == '—' and r.source == '—' %}<span class="muted">Sin procedencia</span>{% endif %}</span></td>
+<td>{{ m.badge(r.quality_raw, 'quality') }}</td><td><span class="age">{{ m.icon('clock') }}{{ r.age }}</span></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ m.empty('Este viaje aún no tiene situación calculada: el motor no ha procesado datos para él. Cuando el matching se resuelva y lleguen datos de las fuentes, aparecerán aquí.', 'hourglass') }}{% endif %}
 </section>
 
-<section class="card" id="linea" aria-labelledby="h-t"><h2 id="h-t">Línea temporal</h2>
-{% if timeline %}<ol class="timeline">{% for it in timeline %}<li><span class="time">{{ it.at|local('%H:%M:%S') }}</span> <span class="tag">{{ it.type|es('timeline') }}</span> <strong>{{ it.title_es }}</strong>
-{% if it.priority %}{{ m.badge(it.priority, 'priority') }}{% endif %}
-{% if it.detail %}<div class="muted">{% if it.detail is mapping %}{% for k, v in it.detail.items() %}{{ k }}: {{ v }}{{ '; ' if not loop.last }}{% endfor %}{% else %}{{ it.detail }}{% endif %}</div>{% endif %}
-{% if it.type == 'communication' and it.ref_id %}<a href="/comunicaciones/{{ it.ref_id }}">Ver comunicación</a>{% endif %}</li>{% endfor %}</ol>
-{% else %}<p class="empty">Aún no hay eventos ni comunicaciones.</p>{% endif %}
+<section class="card" id="linea" aria-labelledby="h-t"><h2 id="h-t">{{ m.icon('clock') }}Línea temporal</h2>
+{% if timeline %}<ol class="timeline">{% for it in timeline %}{% set pt = (it.priority|tone) if it.priority else '' %}
+<li class="t-{{ 'comm' if it.type == 'communication' else 'ev' }}{% if pt in ('warn', 'bad') %} p-{{ pt }}{% endif %}">
+  <span class="time">{{ it.at|local('%H:%M:%S') }}</span>
+  <span class="node">{% if pt == 'bad' %}{{ m.icon('alert') }}{% elif it.type == 'communication' %}{{ m.icon('chat') }}{% elif pt == 'warn' %}{{ m.icon('info') }}{% else %}{{ m.icon('train') }}{% endif %}</span>
+  <div class="body">
+    <div class="ttl"><strong>{{ it.title_es }}</strong><span class="tag">{{ it.type|es('timeline') }}</span>{% if it.priority %}{{ m.badge(it.priority, 'priority') }}{% endif %}</div>
+    {% if it.detail %}<div class="det">{% if it.detail is mapping %}{% for k, v in it.detail.items() %}{{ k }}: {{ v }}{{ '; ' if not loop.last }}{% endfor %}{% else %}{{ it.detail }}{% endif %}</div>{% endif %}
+    {% if it.type == 'communication' and it.ref_id %}<div class="det"><a href="/comunicaciones/{{ it.ref_id }}">Ver comunicación →</a></div>{% endif %}
+  </div>
+</li>{% endfor %}</ol>
+{% else %}{{ m.empty('Aún no hay eventos ni comunicaciones para este viaje.', 'clock') }}{% endif %}
 </section>
 
-{% if context_json %}<section class="card" id="contexto" aria-labelledby="h-x"><h2 id="h-x">Contexto del agente</h2>
+{% if context_json %}<section class="card" id="contexto" aria-labelledby="h-x"><h2 id="h-x">{{ m.icon('search') }}Contexto del agente</h2>
 <p class="muted">Contenido exacto que recibiría el agente (sin teléfono). Los textos externos son datos, no instrucciones.</p><pre>{{ context_json }}</pre></section>{% endif %}
 {% endblock %}

@@ -1,7 +1,9 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Nuevo viaje{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="/viajes">{{ m.icon('back') }}Viajes</a></p>
 <h1>Nuevo viaje (alta manual)</h1>
 {{ m.errors_box(errors) }}
+<p class="lead">Los campos marcados con * son obligatorios.</p>
 <form class="card form" method="post" action="/viajes/nuevo">{{ m.csrf_field() }}
 <div class="grid">
   <div><label for="traveler_id">Viajero *</label><select id="traveler_id" name="traveler_id" required><option value="">Selecciona…</option>{% for t in travelers %}<option value="{{ t.id }}" {{ 'selected' if form.get('traveler_id') == t.id|string }}>{{ t.full_name }}</option>{% endfor %}</select></div>
@@ -18,6 +20,6 @@
   <div><label for="assistance_destination">Asistencia en destino</label><select id="assistance_destination" name="assistance_destination">{% for k, v in assists %}<option value="{{ k }}" {{ 'selected' if form.get('assistance_destination') == k }}>{{ v }}</option>{% endfor %}</select></div>
 </div>
 {% if not stations %}<p class="alert warn">No hay estaciones en el catálogo todavía.</p>{% endif %}
-<div class="actions"><button class="btn" type="submit">Crear viaje</button><a href="/viajes">Cancelar</a></div>
+<div class="actions"><button class="btn" type="submit">{{ m.icon('check') }}Crear viaje</button><a href="/viajes">Cancelar</a></div>
 </form>
 {% endblock %}

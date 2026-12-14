@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Fuentes{% endblock %}
 {% block content %}<h1>Fuentes de datos</h1>
+<p class="lead">Estado de cada fuente que alimenta la situación de los viajes. La edad es la del último dato recibido.</p>
 {{ m.errors_box(errors) }}
-<section class="card">{% include "_src_table.html" %}</section>
-<p class="muted">La edad es la del último dato recibido; «Caducada» significa que ya no es vigente según su TTL.</p>
+<section class="card" aria-labelledby="h-src"><h2 id="h-src">{{ m.icon('db') }}Estado por fuente</h2>{% include "_src_table.html" %}</section>
+<p class="muted small">{{ m.icon('info') }} La edad es la del último dato recibido; «Caducada» significa que ya no es vigente según su TTL.</p>
 {% endblock %}

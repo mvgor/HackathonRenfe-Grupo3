@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}CRM{% endblock %} · Renfe Contigo CRM beta</title>
+<meta name="theme-color" content="#5b064b">
+<title>{% block title %}CRM{% endblock %} · Contigo · CRM (beta)</title>
+<link rel="icon" href="/static/brand/isotipo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/app.js" defer></script>
 </head>
@@ -11,28 +13,32 @@
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="top">
   <div class="top-row">
-    <a class="brand" href="/"><img class="brand-logo" src="/static/brand/logo.svg" alt="" onerror="this.remove()"><span class="brand-word">renfe</span><span class="brand-sub">Contigo · CRM</span></a>
-    <span class="mode-badge" title="Entorno">BETA / {{ mode }}</span>
-    <span class="clock">{% if now %}{{ 'Hora virtual' if is_demo else 'Hora actual' }} (Madrid): <strong>{{ now|local('%d/%m/%Y %H:%M:%S') }}</strong>{% elif is_demo %}Reloj demo sin inicializar{% endif %}</span>
-    {% if p %}<span class="user">{{ p.username }} · {{ p.role|es('role') }}
+    <a class="brand" href="/" aria-label="Contigo · CRM, ir a inicio"><img class="brand-iso" src="/static/brand/isotipo.svg" alt="" width="34" height="34"><img class="brand-logo" src="/static/brand/logo.svg" alt="Renfe" width="65" height="25"><span class="brand-sub">Contigo · CRM</span></a>
+    <span class="mode-badge" title="Versión beta en modo {{ mode|es('mode') }}">{{ m.icon('flask') }}BETA / {{ mode }}</span>
+    <span class="clock">{{ m.icon('clock') }}{% if now %}<span>{{ 'Hora virtual' if is_demo else 'Hora actual' }} (Madrid)</span> <strong>{{ now|local('%d/%m/%Y %H:%M:%S') }}</strong>{% elif is_demo %}Reloj demo sin inicializar{% else %}Hora no disponible{% endif %}</span>
+    {% if p %}<span class="user"><span class="who">{{ m.icon('user') }}{{ p.username }} · {{ p.role|es('role') }}</span>
       <form method="post" action="/logout" class="inline">{{ m.csrf_field() }}<button class="link" type="submit">Salir</button></form></span>{% endif %}
   </div>
   {% if p %}
-  <nav aria-label="Principal" class="nav">
-    <a href="/viajeros" {% if active == 'viajeros' %}aria-current="page"{% endif %}>Viajeros</a>
-    <a href="/viajes" {% if active == 'viajes' %}aria-current="page"{% endif %}>Viajes</a>
-    <a href="/comunicaciones" {% if active == 'comunicaciones' %}aria-current="page"{% endif %}>Comunicaciones</a>
+  <nav aria-label="Principal" class="nav"><div class="nav-in">
+    <a href="/viajeros" {% if active == 'viajeros' %}aria-current="page"{% endif %}>{{ m.icon('users') }}Viajeros</a>
+    <a href="/viajes" {% if active == 'viajes' %}aria-current="page"{% endif %}>{{ m.icon('train') }}Viajes</a>
+    <a href="/comunicaciones" {% if active == 'comunicaciones' %}aria-current="page"{% endif %}>{{ m.icon('chat') }}Comunicaciones</a>
     <span class="aux" role="group" aria-label="Vistas auxiliares">
-      <a href="/" {% if active == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
-      <a href="/fuentes" {% if active == 'fuentes' %}aria-current="page"{% endif %}>Fuentes</a>
+      <a href="/" {% if active == 'inicio' %}aria-current="page"{% endif %}>{{ m.icon('home') }}Inicio</a>
+      <a href="/fuentes" {% if active == 'fuentes' %}aria-current="page"{% endif %}>{{ m.icon('db') }}Fuentes</a>
     </span>
-  </nav>
+  </div></nav>
   {% endif %}
 </header>
 <div id="avisos" role="status" aria-live="polite">{% if flash %}<div class="alert {{ 'bad' if flash.l == 'error' else 'ok' }}">{{ flash.t }}</div>{% endif %}</div>
 <main id="main" tabindex="-1">
 {% block content %}{% endblock %}
 </main>
-<footer class="foot">Beta con datos sintéticos. {% if is_demo %}Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales.{% endif %} Prototipo de hackathon: no es un servicio oficial de Renfe.</footer>
+<footer class="foot"><div class="foot-in">
+  <span class="mode-badge">BETA / {{ mode }}</span>
+  <span>Beta con datos sintéticos. {% if is_demo %}Toda interacción es simulada: no hay llamadas ni confirmaciones oficiales.{% endif %} <strong>Prototipo de hackathon: no es un servicio oficial de Renfe.</strong></span>
+  <span class="small">Renfe y su logotipo son marcas de su titular.</span>
+</div></footer>
 </body>
 </html>

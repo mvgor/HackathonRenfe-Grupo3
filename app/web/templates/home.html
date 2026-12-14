@@ -1,41 +1,57 @@
 {% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Inicio{% endblock %}
 {% block content %}
-<h1>Inicio</h1>
+<div class="head"><h1>Inicio</h1>{% if can_write %}<a class="btn secondary" href="/viajes">{{ m.icon('train') }}Ver viajes</a>{% endif %}</div>
 {{ m.errors_box(errors) }}
 <section aria-labelledby="h-met"><h2 id="h-met" class="sr">Métricas</h2>
-<ul class="metrics">{% for label, n in metrics %}<li><span class="num">{{ n }}</span><span>{{ label }}</span></li>{% endfor %}</ul></section>
+<ul class="metrics">{% for label, n in metrics %}<li><span class="num">{{ n }}</span><span class="lbl">{{ label }}</span></li>{% endfor %}</ul></section>
 
 {% if is_demo and is_admin %}
-<section class="card" aria-labelledby="h-demo"><h2 id="h-demo">Demo</h2>
-{% if demo %}
-<p>Hora virtual: <strong>{{ now|local('%H:%M:%S') if now else '—' }}</strong>
- · Escenario {{ demo.scenario }} · {% if demo.finished %}Finalizado{% elif demo.started %}En curso{% else %}Sin iniciar{% endif %}</p>
-{% else %}<p class="muted">Estado del simulador no disponible.</p>{% endif %}
-<div class="actions">
-{% for mins in (1, 5, 15) %}<form method="post" action="/demo/advance" class="inline">{{ m.csrf_field() }}<input type="hidden" name="minutes" value="{{ mins }}"><button class="btn" type="submit">Avanzar {{ mins }} min</button></form>{% endfor %}
-<form method="post" action="/demo/advance" class="inline">{{ m.csrf_field() }}<input type="hidden" name="to_end" value="1"><button class="btn" type="submit">Hasta el final</button></form>
-<form method="post" action="/demo/reset" class="inline" data-confirm="¿Reiniciar la demo? Se borran los datos demo y el reloj vuelve a las 08:00.">{{ m.csrf_field() }}<input type="hidden" name="confirm" value="yes"><button class="btn danger" type="submit">Reiniciar demo</button></form>
+<section class="card demo" aria-labelledby="h-demo">
+<div class="demo-grid">
+  <div>
+    <h2 id="h-demo">{{ m.icon('flask') }}Demo guiada</h2>
+    {% if demo %}
+    <p class="sr">Hora virtual:</p>
+    <p class="demo-clock">{% if now %}{{ now|local('%H:%M') }}<small>:{{ now|local('%S') }}</small>{% else %}—{% endif %}</p>
+    <p class="demo-meta"><span>Hora virtual (Madrid)</span><span>Escenario {{ demo.scenario }}</span><span>{% if demo.finished %}✓ Finalizado{% elif demo.started %}▶ En curso{% else %}○ Sin iniciar{% endif %}</span></p>
+    {% else %}<p>Estado del simulador no disponible.</p>{% endif %}
+    <div class="actions">
+    {% for mins in (1, 5, 15) %}<form method="post" action="/demo/advance" class="inline">{{ m.csrf_field() }}<input type="hidden" name="minutes" value="{{ mins }}"><button class="btn" type="submit">{{ m.icon('fwd') }}Avanzar {{ mins }} min</button></form>{% endfor %}
+    <form method="post" action="/demo/advance" class="inline">{{ m.csrf_field() }}<input type="hidden" name="to_end" value="1"><button class="btn go" type="submit">{{ m.icon('fwd') }}Hasta el final</button></form>
+    </div>
+    <form method="post" action="/demo/reset" class="inline" data-confirm="¿Reiniciar la demo? Se borran los datos demo y el reloj vuelve a las 08:00.">{{ m.csrf_field() }}<input type="hidden" name="confirm" value="yes"><button class="btn danger" type="submit">{{ m.icon('reset') }}Reiniciar demo</button></form>
+  </div>
+  {% if demo and demo.steps %}
+  {% set total = demo.steps|length %}{% set ndone = demo.steps|selectattr('done')|list|length %}
+  <div class="demo-steps">
+    <h3><span>Guion</span><span class="small">{{ ndone }} de {{ total }} pasos hechos</span></h3>
+    <progress class="progress" max="{{ total }}" value="{{ ndone }}" aria-label="Progreso del guion">{{ ndone }} de {{ total }}</progress>
+    <ol class="steps">{% set ns = namespace(next=false) %}{% for s in demo.steps %}{% set is_next = (not s.done) and (not ns.next) %}{% if is_next %}{% set ns.next = true %}{% endif %}
+      <li class="{{ 'done' if s.done else 'pending' }}{{ ' next' if is_next }}"><span class="dot" aria-hidden="true">{{ '✓' if s.done else loop.index }}</span><span class="time">{{ s.at_local }}</span><span class="txt">{{ s.title_es }}</span><span class="st">{{ 'Hecho' if s.done else ('Siguiente' if is_next else 'Pendiente') }}</span></li>{% endfor %}
+    </ol>
+  </div>
+  {% endif %}
 </div>
-{% if demo and demo.steps %}
-<h3>Guion</h3>
-<ol class="steps">{% for s in demo.steps %}<li class="{{ 'done' if s.done else '' }}"><span class="time">{{ s.at_local }}</span> {{ s.title_es }} — <strong>{{ 'Hecho' if s.done else 'Pendiente' }}</strong></li>{% endfor %}</ol>
-{% endif %}
 </section>
 {% endif %}
 
-<section class="card" aria-labelledby="h-act"><h2 id="h-act">Viajes activos</h2>
+<div class="layout-2">
+<section class="card" aria-labelledby="h-act"><div class="card-head"><h2 id="h-act">{{ m.icon('train') }}Viajes activos</h2><a href="/viajes">Todos los viajes</a></div>
 {% if journeys %}
-<table><thead><tr><th scope="col">Tren</th><th scope="col">Viajero</th><th scope="col">Salida contratada</th><th scope="col">Estado</th><th scope="col">Retraso</th><th scope="col">Avisos</th></tr></thead><tbody>
+<div class="scroll"><table><caption class="sr">Viajes activos</caption><thead><tr><th scope="col">Tren</th><th scope="col">Viajero</th><th scope="col">Salida contratada</th><th scope="col">Estado</th><th scope="col">Retraso</th><th scope="col" class="num">Avisos</th></tr></thead><tbody>
 {% for j, s in journeys %}<tr>
-<th scope="row"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th>
-<td>{{ j.traveler.full_name }}</td><td>{{ j.booked_departure_at|local }}</td>
-<td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td><td>{{ s.delay_text }}</td>
-<td>{{ (j.current_snapshot.facts.get('alerts') or [])|length if j.current_snapshot else 0 }}</td></tr>{% endfor %}
-</tbody></table>
-{% else %}<p class="empty">No hay viajes activos.</p>{% endif %}
+<th scope="row" class="nowrap"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th>
+<td>{{ j.traveler.full_name }}</td><td class="nowrap">{{ j.booked_departure_at|local }}</td>
+<td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td><td class="nowrap">{{ m.val(s.delay_text) }}</td>
+<td class="num">{{ (j.current_snapshot.facts.get('alerts') or [])|length if j.current_snapshot else 0 }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ m.empty('No hay viajes activos ahora mismo. Cuando la demo avance o se importe una reserva, aparecerán aquí.', 'train') }}{% endif %}
 </section>
 
-<section class="card" aria-labelledby="h-src"><h2 id="h-src">Salud de fuentes</h2>
-{% include "_src_table.html" %}
-<p><a href="/fuentes">Ver detalle de fuentes</a></p></section>
+<section class="card" aria-labelledby="h-src"><div class="card-head"><h2 id="h-src">{{ m.icon('db') }}Salud de fuentes</h2><a href="/fuentes">Ver detalle</a></div>
+{% if sources %}<ul class="alerts">{% for s in sources %}<li class="alert {{ s.status|tone }}"><span class="alert-title"><strong>{{ s.label_es or (s.source|es('source')) }}</strong>{{ m.badge(s.status, 'src_status') }}</span>
+<span class="muted">{% if s.age_seconds is not none %}Dato de hace {{ s.age_seconds }} s{% else %}Edad desconocida{% endif %}{% if s.mode %} · {{ s.mode|es('mode') }}{% endif %}</span></li>{% endfor %}</ul>
+{% else %}{{ m.empty('Sin información de fuentes todavía.', 'db') }}{% endif %}
+</section>
+</div>
 {% endblock %}

@@ -1,5 +1,5 @@
-{% extends "base.html" %}{% block title %}Error {{ code }}{% endblock %}
+{% extends "base.html" %}{% import "_m.html" as m with context %}{% block title %}Error {{ code }}{% endblock %}
 {% block content %}
-<section class="card narrow"><h1>Error {{ code }}</h1><p role="alert">{{ message }}</p>
-<p><a href="/">Volver al inicio</a></p></section>
+<section class="card narrow"><h1>{{ m.icon('alert', 'lg') }} Error {{ code }}</h1><p role="alert">{{ message }}</p>
+<p><a class="btn secondary" href="/">{{ m.icon('home') }}Volver al inicio</a></p></section>
 {% endblock %}

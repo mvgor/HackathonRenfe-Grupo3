@@ -57,14 +57,17 @@ class RenfePositionsAdapter(_GtfsRtAdapter):
                 st = g(v, "currentStatus")
                 st = _POS_STATUS.get(st) if isinstance(st, int) else to_str(st)
                 seq, sid = to_int(g(v, "currentStopSequence")), to_str(g(v, "stopId"))
+                label = to_str(g(g(v, "vehicle"), "label"))
                 batch.observations.append(NormalizedObservation(
                     source=self.source_id, field=ObsField.POSITION, kind=FactKind.OBSERVED,
                     value={"lat": lat, "lon": lon,
                            "current_status": st if st in _POS_NAMES else None,
                            "stop_id": sid, "stop_sequence": seq,
-                           "vehicle_label": to_str(g(g(v, "vehicle"), "label"))},
+                           "vehicle_label": label},
+                    # Renfe publica sin startDate: el motor resuelve el día (observe.Resolver).
                     ref=RailRef(trip_id=to_str(g(trip, "tripId")),
                                 start_date=parse_start_date(g(trip, "startDate")),
+                                train_number=label if label and label.isdigit() else None,
                                 stop_id=sid, stop_sequence=seq),
                     source_ref=sref, source_timestamp=parse_ts(g(v, "timestamp")) or hdr_ts,
                     coverage=Coverage.UNKNOWN))

@@ -2,7 +2,7 @@
 <div class="scroll"><table><caption class="sr">Estado de las fuentes de datos</caption><thead><tr><th scope="col">Fuente</th><th scope="col">Estado</th><th scope="col">Último fetch</th><th scope="col">Edad del dato</th><th scope="col">Cobertura</th><th scope="col">Modo</th><th scope="col">Error</th></tr></thead><tbody>
 {% for s in sources %}<tr>
 <th scope="row">{{ s.label_es or (s.source|es('source')) }}</th>
-<td>{{ m.badge(s.status, 'src_status') }}</td>
+<td>{{ m.badge(s.status, 'src_status') }}{% if s.status == 'BLOCKED' %}<br><span class="small">{{ s.status_es }}</span>{% endif %}</td>
 <td>{{ s.last_fetch_at|local('%H:%M:%S') if s.last_fetch_at else 'Nunca' }}</td>
 <td class="nowrap">{% if s.age_seconds is not none %}<span class="age">{{ m.icon('clock') }}{{ s.age_seconds }} s</span>{% else %}{{ m.val('Desconocida') }}{% endif %}</td>
 <td>{{ s.coverage|es('coverage') if s.coverage else '—' }}</td>

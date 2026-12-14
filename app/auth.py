@@ -27,7 +27,9 @@ log = logging.getLogger("crm.auth")
 
 SESSION_COOKIE = "crm_session"
 SESSION_MAX_AGE = 8 * 3600
-LOGIN_FILE = Path("var/demo_login.txt")
+def login_file() -> Path:
+    """Un archivo por modo, para que demo y live no se pisen las credenciales."""
+    return Path(f"var/{get_settings().mode.value.lower()}_login.txt")
 _RANDOM_SECRET = secrets.token_urlsafe(32)
 
 # Grupos de roles por tipo de acción.
@@ -98,12 +100,13 @@ def ensure_users(session: Session) -> None:
         User(username="agent-service", password_hash=_token_hash(token), role=Role.AGENT_SERVICE)
     )
     session.flush()
-    LOGIN_FILE.parent.mkdir(parents=True, exist_ok=True)
-    LOGIN_FILE.write_text(
+    path = login_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
         f"usuario: demo\ncontrasena: {password}\ntoken_servicio_agente: {token}\n",
         encoding="utf-8",
     )
-    log.warning("Credenciales demo generadas y guardadas en %s", LOGIN_FILE)
+    log.warning("Credenciales demo generadas y guardadas en %s", path)
 
 
 def authenticate(session: Session, username: str, password: str) -> User | None:

@@ -14,7 +14,7 @@
   </section>
   <section class="login-form" aria-labelledby="h-login">
     <h1 id="h-login">Acceso al CRM</h1>
-    <p class="muted">Las credenciales de la demo se generan al arrancar y se guardan en <code>var/demo_login.txt</code>.</p>
+    <p class="muted">Las credenciales se generan al arrancar y se guardan en <code>var/{{ 'demo' if is_demo else 'live' }}_login.txt</code>.</p>
     <form method="post" action="/login" novalidate class="form">
       {% if error %}<div class="alert bad" id="login-err" role="alert">{{ error }}</div>{% endif %}
       <label for="username">Usuario</label>

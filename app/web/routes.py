@@ -142,17 +142,63 @@ def contact_masked(t: Traveler) -> str:
     return mask_phone_ui(t.phone_e164) or mask_email(t.email) or "Sin contacto"
 
 
+NEED_LABELS_ES = {
+    "technical_aid": "Ayuda técnica", "guide_dog": "Perro guía",
+    "reduced_mobility": "Movilidad reducida", "hearing_difficulty": "Dificultad auditiva",
+    "travels_alone": "Viaja solo/a", "luggage": "Equipaje",
+    "visual_assistance_requested": "Asistencia visual solicitada",
+    "needs_station_guidance": "Guiado en estación", "repeat_critical_details":
+    "Repetir datos críticos", "declared_condition": "Condición declarada", "age": "Edad",
+}
+
+
+def needs_items(t: Traveler, j: Journey | None = None) -> list[tuple[str, str]]:
+    """Necesidades de accesibilidad legibles: (etiqueta, valor). Ausente = no indicado."""
+    prefs = t.accessibility_preferences or {}
+    out = []
+    for k in ("technical_aid", "guide_dog", "reduced_mobility", "hearing_difficulty",
+              "travels_alone", "luggage"):
+        v = prefs.get(k)
+        out.append((NEED_LABELS_ES[k], "Sí" if v is True else "No" if v is False
+                    else "No indicado" if v in (None, "") else str(v)))
+    if j is not None:
+        out.append(("Asistencia en origen", i18n.es(j.assistance_origin, "assist")))
+        out.append(("Asistencia en destino", i18n.es(j.assistance_destination, "assist")))
+    return out
+
+
 def needs_summary(t: Traveler) -> str:
     items = []
     for k, v in {**(t.accessibility_preferences or {}), **(t.speech_preferences or {})}.items():
+        label = NEED_LABELS_ES.get(k, k.replace("_", " "))
         if v is True:
-            items.append(k.replace("_", " "))
+            items.append(label)
         elif v not in (False, None, ""):
-            items.append(f"{k.replace('_', ' ')}: {v}")
+            items.append(f"{label}: {v}")
     return ", ".join(items) or "Sin necesidades registradas"
 
 
-def snap_summary(j: Journey) -> dict[str, Any]:
+def track_blocked(settings: Settings | None = None) -> bool:
+    s = settings or settings_dep()
+    return s.mode is Mode.LIVE and not s.adif_live_enabled
+
+
+TRACK_BLOCKED_TEXT = "No disponible (fuente bloqueada)"
+
+
+def temporal_of(session: Session | None, j: Journey, now, settings: Settings | None = None):
+    if session is None or now is None:
+        return None
+    from app.engine.project import current_temporal_state
+
+    try:
+        return current_temporal_state(session, j, now, settings or settings_dep())
+    except Exception:  # noqa: BLE001 - nunca rompe la vista
+        return None
+
+
+def snap_summary(j: Journey, session: Session | None = None, now=None,
+                 settings: Settings | None = None) -> dict[str, Any]:
     facts = j.current_snapshot.facts if j.current_snapshot else {}
 
     def val(key):
@@ -172,6 +218,9 @@ def snap_summary(j: Journey) -> dict[str, Any]:
         out[key + "_text"] = (
             "Caducada" if q == "STALE" else out[key] if out[key] is not None else "No publicada"
         ) if facts else "—"
+        if out[key] is None and track_blocked(settings):
+            out[key + "_text"] = TRACK_BLOCKED_TEXT  # Adif bloqueada: nunca una vía inventada
+    out["temporal"] = temporal_of(session, j, now, settings)
     return out
 
 
@@ -271,7 +320,8 @@ def home(
         demo_state = attempt(session, lambda: runner.state(session, settings), errors) if runner else None
     return render(
         request, "home.html", p, clock, settings=settings, active="inicio", errors=errors,
-        metrics=metrics, journeys=[(j, snap_summary(j)) for j in active], sources=sources,
+        metrics=metrics, journeys=[(j, snap_summary(j, session, now, settings)) for j in active],
+        sources=sources,
         demo=demo_state,
     )
 
@@ -412,6 +462,7 @@ def traveler_detail(
         email=t.email if p.sees_phone else mask_email(t.email), journeys=journeys, comms=comms,
         langs=LANGS, perms=ContactPermission, errors=[],
         speech=t.speech_preferences or {}, access=t.accessibility_preferences or {},
+        needs=needs_items(t),
     )
 
 
@@ -465,9 +516,10 @@ def journeys(
     pg = page_of(request)
     stmt = journey_stmt(parse_day(fecha), estacion or None, tren or None, estado or None)
     rows, more = paged(session, stmt, pg)
+    now = safe_now(clock)
     return render(
         request, "jrn_list.html", p, clock, active="viajes",
-        items=[(j, snap_summary(j)) for j in rows], f=dict(fecha=fecha, estacion=estacion, tren=tren, estado=estado),
+        items=[(j, snap_summary(j, session, now)) for j in rows], f=dict(fecha=fecha, estacion=estacion, tren=tren, estado=estado),
         states=Lifecycle, pg=pg, more=more, prev_qs=qs(request, pagina=str(pg - 1)),
         next_qs=qs(request, pagina=str(pg + 1)),
     )
@@ -597,10 +649,12 @@ def journey_detail(
     facts = snap.facts if snap else {}
     return render(
         request, "jrn.html", p, clock, settings=settings, active="viajes", j=j, snap=snap, errors=errors,
-        rows=i18n.fact_rows(facts, now) if snap else [], alerts=facts.get(ALERTS_KEY) or [],
+        rows=i18n.fact_rows(facts, now, track_blocked(settings)) if snap else [],
+        alerts=facts.get(ALERTS_KEY) or [], next_stops=facts.get("next_stops") or [],
+        needs=needs_items(j.traveler, j),
         timeline=timeline or [], context_json=context_json, candidates=_candidates(j),
         seat_es=seat_spoken_es(j.seat), scenarios=SCENARIOS,
-        summary=snap_summary(j), ambiguous=j.match_status in (MatchStatus.AMBIGUOUS, MatchStatus.UNRESOLVED),
+        summary=snap_summary(j, session, now, settings), ambiguous=j.match_status in (MatchStatus.AMBIGUOUS, MatchStatus.UNRESOLVED),
         closed=j.lifecycle in (Lifecycle.COMPLETED, Lifecycle.CANCELLED, Lifecycle.ARCHIVED),
     )
 

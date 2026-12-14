@@ -1,0 +1,450 @@
+{
+  "dataset": "ave-2026-12-14",
+  "synthetic": true,
+  "note": "Viajeros, localizadores, coches y asientos ficticios. Trenes, estaciones y horas verificados contra el GTFS de Renfe.",
+  "verification": {
+    "source": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip",
+    "checked_at": "2026-12-14T12:10:00+01:00",
+    "service_date": "2026-12-14",
+    "station_codes": "stop_id del GTFS de Renfe",
+    "result": "9 de 10 trenes existen ese día con el recorrido indicado; 1 corregido.",
+    "corrections": [
+      {
+        "id": "VIA-010",
+        "field": "train_number",
+        "from": "05069",
+        "to": "05990",
+        "reason": "El tren 05069 no circula el 14/12/2026 en el GTFS. AVE reales Madrid-Puerta de Atocha -> Castelló ese día: 05890 (09:42) y 05990 (19:40); se asigna el 05990."
+      },
+      {
+        "id": "*",
+        "field": "origin/destination",
+        "from": "Madrid Atocha",
+        "to": "60000 Madrid-Puerta de Atocha-Almudena Grandes",
+        "reason": "Los AVE usan Puerta de Atocha (60000), no Atocha Cercanías (18000)."
+      }
+    ]
+  },
+  "bookings": [
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-001",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-001",
+        "first_name": "Carlos",
+        "last_name": "Martínez Ruiz",
+        "phone_e164": null,
+        "email": "via-001@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Ceguera total",
+          "technical_aid": "Bastón blanco",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Maleta",
+          "age": 56
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM001",
+        "ticket_ref": "SIM001-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "03991",
+        "origin_station_code": "54413",
+        "destination_station_code": "71801",
+        "booked_departure_at": "2026-12-14T15:55:00+01:00",
+        "booked_arrival_at": "2026-12-14T22:36:00+01:00",
+        "coach": "5",
+        "seat": "8A",
+        "assistance_origin": "REQUESTED",
+        "assistance_destination": "REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-002",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-002",
+        "first_name": "María",
+        "last_name": "López Serrano",
+        "phone_e164": null,
+        "email": "via-002@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Baja visión severa",
+          "technical_aid": "Bastón blanco",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Maleta pequeña",
+          "age": 72
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM002",
+        "ticket_ref": "SIM002-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "05912",
+        "origin_station_code": "60000",
+        "destination_station_code": "61200",
+        "booked_departure_at": "2026-12-14T11:05:00+01:00",
+        "booked_arrival_at": "2026-12-14T14:39:00+01:00",
+        "coach": "3",
+        "seat": "12B",
+        "assistance_origin": "NOT_REQUESTED",
+        "assistance_destination": "REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-003",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-003",
+        "first_name": "Javier",
+        "last_name": "Sánchez Vidal",
+        "phone_e164": null,
+        "email": "via-003@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Ceguera congénita",
+          "technical_aid": "Perro guía",
+          "guide_dog": true,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Mochila",
+          "age": 34
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM003",
+        "ticket_ref": "SIM003-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "05273",
+        "origin_station_code": "60911",
+        "destination_station_code": "30200",
+        "booked_departure_at": "2026-12-14T07:24:00+01:00",
+        "booked_arrival_at": "2026-12-14T11:07:00+01:00",
+        "coach": "7",
+        "seat": "4C",
+        "assistance_origin": "REQUESTED",
+        "assistance_destination": "NOT_REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-004",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-004",
+        "first_name": "Carmen",
+        "last_name": "García Torres",
+        "phone_e164": null,
+        "email": "via-004@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Discapacidad visual y movilidad reducida",
+          "technical_aid": "Bastón de apoyo",
+          "guide_dog": false,
+          "reduced_mobility": true,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Maleta",
+          "age": 68
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM004",
+        "ticket_ref": "SIM004-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "02061",
+        "origin_station_code": "51003",
+        "destination_station_code": "60000",
+        "booked_departure_at": "2026-12-14T06:05:00+01:00",
+        "booked_arrival_at": "2026-12-14T08:53:00+01:00",
+        "coach": "2",
+        "seat": "15D",
+        "assistance_origin": "REQUESTED",
+        "assistance_destination": "REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-005",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-005",
+        "first_name": "Lucía",
+        "last_name": "Fernández Mora",
+        "phone_e164": null,
+        "email": "via-005@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Ceguera total",
+          "technical_aid": "Bastón blanco",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Mochila",
+          "age": 29
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM005",
+        "ticket_ref": "SIM005-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "03252",
+        "origin_station_code": "78400",
+        "destination_station_code": "04040",
+        "booked_departure_at": "2026-12-14T06:53:00+01:00",
+        "booked_arrival_at": "2026-12-14T07:36:00+01:00",
+        "coach": "4",
+        "seat": "6A",
+        "assistance_origin": "NOT_REQUESTED",
+        "assistance_destination": "NOT_REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-006",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-006",
+        "first_name": "Antonio",
+        "last_name": "Romero Gil",
+        "phone_e164": null,
+        "email": "via-006@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Baja visión y dificultades auditivas",
+          "technical_aid": "Bastón",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": true,
+          "travels_alone": true,
+          "luggage": "Maleta pequeña",
+          "age": 79
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM006",
+        "ticket_ref": "SIM006-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "05072",
+        "origin_station_code": "17000",
+        "destination_station_code": "60600",
+        "booked_departure_at": "2026-12-14T07:00:00+01:00",
+        "booked_arrival_at": "2026-12-14T08:37:00+01:00",
+        "coach": "1",
+        "seat": "9B",
+        "assistance_origin": "REQUESTED",
+        "assistance_destination": "REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-007",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-007",
+        "first_name": "Elena",
+        "last_name": "Navarro Martín",
+        "phone_e164": null,
+        "email": "via-007@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Ceguera adquirida",
+          "technical_aid": "Perro guía",
+          "guide_dog": true,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Maleta",
+          "age": 45
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM007",
+        "ticket_ref": "SIM007-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "05763",
+        "origin_station_code": "61200",
+        "destination_station_code": "17000",
+        "booked_departure_at": "2026-12-14T06:26:00+01:00",
+        "booked_arrival_at": "2026-12-14T09:11:00+01:00",
+        "coach": "6",
+        "seat": "11C",
+        "assistance_origin": "NOT_REQUESTED",
+        "assistance_destination": "REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-008",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-008",
+        "first_name": "David",
+        "last_name": "Pérez Alonso",
+        "phone_e164": null,
+        "email": "via-008@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": false,
+          "repeat_critical_details": true,
+          "declared_condition": "Baja visión severa",
+          "technical_aid": "Acompañante",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": false,
+          "luggage": "Dos mochilas",
+          "age": 38
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM008",
+        "ticket_ref": "SIM008-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "04515",
+        "origin_station_code": "17000",
+        "destination_station_code": "30200",
+        "booked_departure_at": "2026-12-14T11:17:00+01:00",
+        "booked_arrival_at": "2026-12-14T12:21:00+01:00",
+        "coach": "8",
+        "seat": "3D",
+        "assistance_origin": "NOT_REQUESTED",
+        "assistance_destination": "NOT_REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-009",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-009",
+        "first_name": "Isabel",
+        "last_name": "Ruiz Molina",
+        "phone_e164": null,
+        "email": "via-009@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Ceguera total",
+          "technical_aid": "Bastón blanco",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Bolsa de viaje",
+          "age": 63
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM009",
+        "ticket_ref": "SIM009-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "03122",
+        "origin_station_code": "71801",
+        "destination_station_code": "04104",
+        "booked_departure_at": "2026-12-14T12:00:00+01:00",
+        "booked_arrival_at": "2026-12-14T12:31:00+01:00",
+        "coach": "3",
+        "seat": "14A",
+        "assistance_origin": "NOT_REQUESTED",
+        "assistance_destination": "REQUESTED"
+      }
+    },
+    {
+      "schema_version": "booking.v1",
+      "external_message_id": "seed-VIA-010",
+      "sender_ref": "seed-ave-2026-12-14",
+      "traveler": {
+        "external_ref": "VIA-010",
+        "first_name": "Miguel",
+        "last_name": "Ortega Ramos",
+        "phone_e164": null,
+        "email": "via-010@example.invalid",
+        "preferred_language": "es-ES",
+        "contact_permission": "UNKNOWN",
+        "accessibility_preferences": {
+          "visual_assistance_requested": true,
+          "needs_station_guidance": true,
+          "repeat_critical_details": true,
+          "declared_condition": "Retinosis pigmentaria",
+          "technical_aid": "Bastón blanco",
+          "guide_dog": false,
+          "reduced_mobility": false,
+          "hearing_difficulty": false,
+          "travels_alone": true,
+          "luggage": "Maleta y mochila",
+          "age": 51
+        }
+      },
+      "journey": {
+        "booking_ref": "SIM010",
+        "ticket_ref": "SIM010-TKT",
+        "operator": "RENFE",
+        "train_type": "AVE",
+        "train_number": "05990",
+        "origin_station_code": "60000",
+        "destination_station_code": "65300",
+        "booked_departure_at": "2026-12-14T19:40:00+01:00",
+        "booked_arrival_at": "2026-12-14T22:43:00+01:00",
+        "coach": "5",
+        "seat": "20B",
+        "assistance_origin": "REQUESTED",
+        "assistance_destination": "NOT_REQUESTED"
+      }
+    }
+  ]
+}

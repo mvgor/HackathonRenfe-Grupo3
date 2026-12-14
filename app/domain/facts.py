@@ -42,6 +42,9 @@ FACT_KEYS: tuple[str, ...] = (
     "service_status",
 )
 ALERTS_KEY = "alerts"
+#: Claves derivadas (no son `Fact`): estado temporal del viaje y próximas paradas del tren.
+TEMPORAL_KEY = "temporal_state"
+NEXT_STOPS_KEY = "next_stops"
 
 #: Texto en castellano de cada hecho, para la UI.
 FACT_LABELS_ES: dict[str, str] = {
@@ -76,6 +79,8 @@ class Fact(BaseModel):
     conflicting: list[dict[str, Any]] | None = None
     #: Último valor conocido cuando el vigente ha caducado; solo para auditoría/UI.
     last_known_value: Any = None
+    #: Aclaración de cómo se obtuvo el valor (p. ej. estimación por retraso global).
+    note: str | None = None
 
     def as_json(self) -> dict[str, Any]:
         return self.model_dump(mode="json")
@@ -111,7 +116,13 @@ class AlertView(BaseModel):
 def empty_snapshot_facts(mode: Mode) -> dict[str, Any]:
     facts: dict[str, Any] = {key: unknown_fact(mode) for key in FACT_KEYS}
     facts[ALERTS_KEY] = []
+    facts[TEMPORAL_KEY] = unknown_temporal_state()
+    facts[NEXT_STOPS_KEY] = []
     return facts
+
+
+def unknown_temporal_state() -> dict[str, Any]:
+    return {"state": "UNKNOWN", "label_es": "Desconocido", "basis": None, "evidence": None}
 
 
 def seat_spoken_es(seat: str | None) -> str | None:

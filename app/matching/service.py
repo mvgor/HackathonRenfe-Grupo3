@@ -227,7 +227,38 @@ def resolve_journey(
         return MatchOutcome(MatchStatus.MATCHED, si.id, cands)
     if not cands:
         return _unresolved("NO_CANDIDATE", [])
+    variants = _equivalent_variants(cands, tol)
+    if variants is not None:
+        chosen, aliases = variants
+        si = _materialize(session, imp, journey, chosen)
+        si.alias_trip_ids = sorted(set(si.alias_trip_ids or []) | set(aliases))
+        _apply(journey, si, chosen, MatchStatus.MATCHED, {
+            "candidates": cands, "tolerance_minutes": tol, "gtfs_import_id": str(imp.id),
+            "variant_resolution": {
+                "rule": "SAME_TRAIN_SAME_TIMES",
+                "chosen_trip_id": chosen["gtfs_trip_id"],
+                "alias_trip_ids": aliases,
+                "note": "Variantes del mismo tren con las mismas horas en el origen y el "
+                        "destino del viajero: no es una ambigüedad real.",
+            },
+        })
+        session.flush()
+        return MatchOutcome(MatchStatus.MATCHED, si.id, cands)
     return _unresolved("MULTIPLE_CANDIDATES", cands, MatchStatus.AMBIGUOUS)
+
+
+def _equivalent_variants(cands: list[dict], tol) -> tuple[dict, list[str]] | None:
+    """Varios trip_id del mismo tren y día con las mismas horas del viajero -> uno, con alias."""
+    if len({c["service_date"] for c in cands}) != 1:
+        return None
+    tol_s = (tol or 0) * 60
+    for key in ("scheduled_departure_at", "scheduled_arrival_at"):
+        times = [datetime.fromisoformat(c[key]) for c in cands]
+        if (max(times) - min(times)).total_seconds() > tol_s:
+            return None
+    chosen = min(cands, key=lambda c: (c["departure_diff_min"] + c["arrival_diff_min"],
+                                       c["gtfs_trip_id"]))
+    return chosen, sorted({c["gtfs_trip_id"] for c in cands})
 
 
 def _apply(journey: Journey, si: ServiceInstance, cand: dict, status, evidence: dict[str, Any]):

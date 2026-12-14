@@ -28,19 +28,38 @@ from app.domain.enums import (
     IncidentCategory,
     IncidentStatus,
     Lifecycle,
+    Mode,
     NetworkScope,
     ObsField,
     OutboxState,
     Priority,
     SourceId,
 )
-from app.domain.facts import ALERTS_KEY, FACT_KEYS, AlertView, Fact, empty_snapshot_facts
+from app.domain.facts import (
+    ALERTS_KEY,
+    FACT_KEYS,
+    NEXT_STOPS_KEY,
+    TEMPORAL_KEY,
+    AlertView,
+    Fact,
+    empty_snapshot_facts,
+    unknown_temporal_state,
+)
 from app.engine.common import as_uuid, brief, canon, iso, obs_fact, parse_iso, sha
 
 FRESH = FactQuality.FRESH.value
 STALE = FactQuality.STALE.value
 EVENT_LIFECYCLES = (Lifecycle.MONITORING, Lifecycle.TRAIN_EN_ROUTE, Lifecycle.TRAIN_ARRIVED,
                     Lifecycle.CANCELLED)
+GLOBAL_DELAY_NOTE = ("Estimación a partir del retraso global del tren; no es un dato de esta "
+                     "parada")
+TEMPORAL_LABELS_ES = {
+    "PENDING_DEPARTURE": "Pendiente de salida", "BOARDING": "Embarque",
+    "IN_PROGRESS": "En curso", "ARRIVING_SOON": "Llegada próxima", "FINISHED": "Finalizado",
+    "CANCELLED": "Cancelado", "UNKNOWN": "Desconocido",
+}
+BASIS_ES = {"OBSERVED": "observado", "ESTIMATED": "estimado con datos en tiempo real",
+            "SCHEDULED": "según horario programado"}
 
 
 def project_journey(session, journey_id, *, clock, settings) -> JourneySnapshot | None:
@@ -128,6 +147,16 @@ def _build(session, j: Journey, stops, now, settings):
         st_o, "departure", sched_dep, now, settings, mode)
     f["estimated_arrival_at"], f["arrival_delay_s"] = _stop_estimate(
         st_d, "arrival", sched_arr, now, settings, mode)
+    ts = _latest(by_field[ObsField.TRIP_STATUS])
+    gdelay = _global_delay(ts, now)
+    for est_k, del_k, sched in (("estimated_departure_at", "departure_delay_s", sched_dep),
+                                ("estimated_arrival_at", "arrival_delay_s", sched_arr)):
+        if f[est_k]["value"] is None and gdelay is not None and sched is not None:
+            f[est_k] = obs_fact(ts, iso(sched + timedelta(seconds=gdelay)), now,
+                                FactKind.ESTIMATED) | {"note": GLOBAL_DELAY_NOTE}
+            if f[del_k]["value"] is None:
+                f[del_k] = obs_fact(ts, gdelay, now, FactKind.ESTIMATED) | {
+                    "note": GLOBAL_DELAY_NOTE}
 
     tracks = by_field[ObsField.TRACK]
     for key, st, direction in (("departure_track", o_st, "DEPARTURE"),
@@ -147,7 +176,6 @@ def _build(session, j: Journey, stops, now, settings):
             val["stop_sequence"] = seq_of_stop.get(val["stop_id"])
         f["train_position"] = obs_fact(pos, val, now)
 
-    ts = _latest(by_field[ObsField.TRIP_STATUS])
     skipped = [o for o in (st_o, st_d)
                if o is not None and (o.value or {}).get("schedule_relationship") == "SKIPPED"]
     if ts is not None and (ts.value or {}).get("schedule_relationship") == "CANCELED":
@@ -186,7 +214,145 @@ def _build(session, j: Journey, stops, now, settings):
         ).model_dump(mode="json"))
         _upsert_incident(session, o, fresh)
     f[ALERTS_KEY] = alerts
+    f[NEXT_STOPS_KEY] = _next_stops(session, j, stops, f, gdelay)
+    f[TEMPORAL_KEY] = compute_temporal_state(j, f, seq_of_stop, now, settings)
     return f, seq_of_stop
+
+
+def _global_delay(ts, now) -> int | None:
+    """Retraso a nivel de viaje (TRIP_STATUS) vigente; 0 publicado es 0, no None."""
+    if ts is None or ts.valid_until is None or ts.valid_until < now:
+        return None
+    d = (ts.value or {}).get("delay_s")
+    return None if d is None else int(d)
+
+
+def _pos_seq(f, seq_of_stop) -> tuple[int | None, dict]:
+    pos = f["train_position"]
+    if pos.get("quality") != FRESH or not pos.get("value"):
+        return None, {}
+    pv = pos["value"]
+    seq = pv.get("stop_sequence")
+    if seq is None:
+        seq = seq_of_stop.get(pv.get("stop_id"))
+    return seq, pv
+
+
+def _next_stops(session, j: Journey, stops, f, gdelay) -> list[dict[str, Any]]:
+    seq_of_stop = {s.stop_id: q for q, s in sorted(stops.items(), reverse=True)}
+    seq, pv = _pos_seq(f, seq_of_stop)
+    if seq is None:
+        return []
+    stopped = pv.get("current_status") == "STOPPED_AT"
+    nxt = [stops[q] for q in sorted(stops) if q > seq or (q == seq and not stopped)]
+    ids = {s.station_id for s in nxt if s.station_id}
+    names = dict(session.execute(select(Station.id, Station.name).where(
+        Station.id.in_(ids))).all()) if ids else {}
+    out = []
+    for s in nxt:
+        sched = s.scheduled_arrival_at or s.scheduled_departure_at
+        est = sched + timedelta(seconds=gdelay) if sched and gdelay is not None else None
+        out.append({
+            "stop_sequence": s.stop_sequence, "stop_id": s.stop_id,
+            "name": names.get(s.station_id) or s.stop_id,
+            "scheduled_at": iso(sched), "estimated_at": iso(est),
+            "estimated_kind": FactKind.ESTIMATED.value if est else None,
+            "estimated_note": GLOBAL_DELAY_NOTE if est else None,
+            "is_traveler_origin": s.stop_sequence == j.origin_stop_sequence,
+            "is_traveler_destination": s.stop_sequence == j.destination_stop_sequence,
+        })
+    return out
+
+
+def _ts(state: str, basis: str | None, evidence: dict[str, Any]) -> dict[str, Any]:
+    label = TEMPORAL_LABELS_ES[state]
+    if basis:
+        label += f" ({BASIS_ES[basis]})"
+    return {"state": state, "label_es": label, "basis": basis, "evidence": evidence}
+
+
+def compute_temporal_state(j: Journey, f, seq_of_stop, now, settings) -> dict[str, Any]:
+    """Estado temporal del viaje (del tren respecto al trayecto del viajero).
+
+    Nunca afirma que el viajero haya embarcado o bajado: describe el tren y el horario.
+    """
+    if j.service_instance_id is None or j.origin_stop_sequence is None \
+            or j.destination_stop_sequence is None:
+        return unknown_temporal_state()
+    svc = f.get("service_status") or {}
+    if Lifecycle(j.lifecycle) is Lifecycle.CANCELLED or (
+            svc.get("quality") == FRESH and svc.get("value") == "CANCELLED"):
+        return _ts("CANCELLED", "OBSERVED", {"text": "Cancelación publicada por la fuente.",
+                                             "source_ref": svc.get("source_ref")})
+    dep, dep_b, _ = _when(f, "estimated_departure_at", "scheduled_departure_at")
+    arr, arr_b, _ = _when(f, "estimated_arrival_at", "scheduled_arrival_at")
+    if dep is None or arr is None:
+        return unknown_temporal_state()
+    ev: dict[str, Any] = {"departure_at": iso(dep), "departure_basis": dep_b,
+                          "arrival_at": iso(arr), "arrival_basis": arr_b}
+    boarding = timedelta(minutes=settings.boarding_window_minutes)
+    soon = timedelta(minutes=settings.destination_reminder_minutes)
+    seq, pv = _pos_seq(f, seq_of_stop)
+    lc = Lifecycle(j.lifecycle)
+    if lc in (Lifecycle.TRAIN_ARRIVED, Lifecycle.COMPLETED):
+        ev["text"] = "El tren llegó al destino del viajero; no confirma el desembarque."
+        return _ts("FINISHED", "OBSERVED", ev)
+    if seq is not None:
+        ev["position"] = {"stop_id": pv.get("stop_id"), "stop_sequence": seq,
+                          "current_status": pv.get("current_status"),
+                          "source_ref": f["train_position"].get("source_ref")}
+        stopped = pv.get("current_status") == "STOPPED_AT"
+        if seq > j.destination_stop_sequence or (seq == j.destination_stop_sequence and stopped):
+            ev["text"] = ("Posición del tren en o tras el destino del viajero; no confirma el "
+                          "desembarque.")
+            return _ts("FINISHED", "OBSERVED", ev)
+        if seq > j.origin_stop_sequence:
+            ev["text"] = "Posición del tren entre el origen y el destino del viajero."
+            return _ts("ARRIVING_SOON" if arr - now <= soon else "IN_PROGRESS", "OBSERVED", ev)
+        if now >= dep - boarding:
+            ev["text"] = ("Ventana de embarque del tren (aún no ha salido del origen); no "
+                          "confirma que el viajero haya embarcado.")
+            basis = "OBSERVED" if (seq == j.origin_stop_sequence and stopped) else dep_b
+            return _ts("BOARDING", basis, ev)
+        return _ts("PENDING_DEPARTURE", dep_b, ev)
+    if now < dep - boarding:
+        return _ts("PENDING_DEPARTURE", dep_b, ev)
+    if now < dep and lc is not Lifecycle.TRAIN_EN_ROUTE:
+        ev["text"] = "Ventana de embarque del tren; no confirma que el viajero haya embarcado."
+        return _ts("BOARDING", dep_b, ev)
+    if now < arr - soon:
+        return _ts("IN_PROGRESS", arr_b, ev)
+    if now < arr:
+        return _ts("ARRIVING_SOON", arr_b, ev)
+    ev["text"] = "Hora de llegada superada; no confirma el desembarque."
+    return _ts("FINISHED", arr_b, ev)
+
+
+def current_temporal_state(session, j: Journey, now, settings) -> dict[str, Any]:
+    """Estado temporal recalculado al consultar (barato, sin red)."""
+    if j.service_instance_id is None or j.origin_stop_sequence is None:
+        return unknown_temporal_state()
+    # Por id (no por la relación): la relación puede estar cacheada con una versión vieja.
+    snap = session.get(JourneySnapshot, j.current_snapshot_id) if j.current_snapshot_id else None
+    facts = dict(snap.facts) if snap else None
+    if facts is None:
+        stops = {s.stop_sequence: s for s in session.scalars(select(ServiceInstanceStop).where(
+            ServiceInstanceStop.service_instance_id == j.service_instance_id)).all()}
+        o, d = stops.get(j.origin_stop_sequence), stops.get(j.destination_stop_sequence)
+        if o is None or d is None:
+            return unknown_temporal_state()
+        facts = empty_snapshot_facts(settings.mode)
+        facts["scheduled_departure_at"] = _sched_fact(
+            o.scheduled_departure_at or o.scheduled_arrival_at, "", settings.mode)
+        facts["scheduled_arrival_at"] = _sched_fact(
+            d.scheduled_arrival_at or d.scheduled_departure_at, "", settings.mode)
+    for k in ("estimated_departure_at", "estimated_arrival_at", "train_position",
+              "service_status"):
+        fk = facts.get(k) or {}
+        vu = parse_iso(fk.get("valid_until"))
+        if fk.get("quality") == FRESH and vu is not None and vu < now:
+            facts[k] = dict(fk, quality=STALE)
+    return compute_temporal_state(j, facts, {}, now, settings)
 
 
 def _enum(cls, value, default):
@@ -229,6 +395,14 @@ def semantic_hash(facts: dict[str, Any]) -> str:
         k: {x: facts[k].get(x) for x in ("value", "quality", "kind", "source")}
         for k in FACT_KEYS
     }
+    # La posición versiona por estado/parada, no por cada movimiento (sin lat/lon).
+    pos = sem["train_position"]
+    if isinstance(pos.get("value"), dict):
+        pos["value"] = {k: v for k, v in pos["value"].items() if k not in ("lat", "lon")}
+    ts = facts.get(TEMPORAL_KEY) or {}
+    sem[TEMPORAL_KEY] = [ts.get("state"), ts.get("basis")]
+    sem[NEXT_STOPS_KEY] = [[s.get("stop_id"), s.get("estimated_at")]
+                           for s in facts.get(NEXT_STOPS_KEY) or []]
     sem[ALERTS_KEY] = [
         {x: a.get(x) for x in ("alert_id", "station_id", "status", "category",
                                "network_scope", "header", "coverage")}
@@ -281,7 +455,7 @@ class EventWriter:
         return ev
 
 
-def _project(session, journey_id, now, settings):
+def _project(session, journey_id, now, settings, events: bool = True):
     """Devuelve (snapshot | None, snapshot_creado, eventos_creados)."""
     j = session.get(Journey, journey_id)
     if j is None or j.service_instance_id is None or j.origin_stop_sequence is None \
@@ -308,7 +482,7 @@ def _project(session, journey_id, now, settings):
         session.flush()
         j.current_snapshot_id = snap.id
         created = True
-    if Lifecycle(j.lifecycle) not in EVENT_LIFECYCLES:
+    if not events or Lifecycle(j.lifecycle) not in EVENT_LIFECYCLES:
         return snap, created, 0
     ev = EventWriter(session, j, snap.id, now, mode)
     _lifecycle(j, facts, seq_of_stop, ev)
@@ -369,13 +543,16 @@ def _earliest(f, est_key, sched_key):
 def _evaluate(j: Journey, f, ev: EventWriter, now, settings) -> None:
     lc = Lifecycle(j.lifecycle)
     window = timedelta(minutes=settings.boarding_window_minutes)
+    # LIVE: un trayecto ya finalizado (por horario u observación) no genera retrasos ni vías.
+    finished = settings.mode is Mode.LIVE and (f.get(TEMPORAL_KEY) or {}).get("state") in (
+        "FINISHED", "CANCELLED")
 
     # --- Vías ---
     track_specs = [("arrival_track", _earliest(f, "estimated_arrival_at", "scheduled_arrival_at"))]
     if lc is Lifecycle.MONITORING:
         track_specs.insert(0, ("departure_track",
                                _earliest(f, "estimated_departure_at", "scheduled_departure_at")))
-    for key, target in track_specs:
+    for key, target in ([] if finished else track_specs):
         fact = f[key]
         if fact["quality"] != FRESH or fact["value"] is None:
             continue
@@ -393,7 +570,7 @@ def _evaluate(j: Journey, f, ev: EventWriter, now, settings) -> None:
     # --- Retraso (un solo objeto por viaje) ---
     fk = "departure_delay_s" if lc is Lifecycle.MONITORING else "arrival_delay_s"
     fact = f[fk]
-    if fact["quality"] == FRESH and fact["value"] is not None:
+    if not finished and fact["quality"] == FRESH and fact["value"] is not None:
         d = int(fact["value"])
         last = ev.last("delay")
         active = last is not None and last.type != EventType.DELAY_CLEARED
@@ -433,7 +610,7 @@ def _evaluate(j: Journey, f, ev: EventWriter, now, settings) -> None:
                     [a.get("source_ref")], communicable=False)
 
     # --- Recordatorios ---
-    if not cancelled:
+    if not cancelled and not finished:
         specs = []
         if lc is Lifecycle.MONITORING:
             specs.append((EventType.DEPARTURE_APPROACHING, "departure_reminder",

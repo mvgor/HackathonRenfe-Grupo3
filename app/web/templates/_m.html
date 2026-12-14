@@ -45,9 +45,18 @@
 </nav>
 {%- endmacro %}
 {#- Valor de hecho/estado sin dato vigente: icono + texto + borde distinto. -#}
+{% macro temporal(ts) -%}
+{%- if ts -%}{%- set B = {'OBSERVED': 'Observado', 'ESTIMATED': 'Estimado (tiempo real)', 'SCHEDULED': 'Según horario programado'} -%}
+<span class="badge {{ 'bad' if ts.state == 'CANCELLED' else ('ok' if ts.state in ('BOARDING', 'IN_PROGRESS', 'ARRIVING_SOON') else ('neutral' if ts.state != 'UNKNOWN' else 'warn')) }}" title="{{ (ts.evidence or {}).get('text', '') }}">{{ ts.label_es.split(' (')[0] }}</span>
+{%- if ts.basis %} <span class="tag src">{{ B.get(ts.basis, ts.basis) }}</span>{% endif -%}
+{%- else -%}—{%- endif -%}
+{%- endmacro %}
+{% macro needs_block(needs) -%}
+<dl class="kv">{% for label, v in needs %}<dt>{{ label }}</dt><dd>{% if v == 'No indicado' %}<span class="val unk">{{ icon('help') }}No indicado</span>{% else %}{{ v }}{% endif %}</dd>{% endfor %}</dl>
+{%- endmacro %}
 {% macro val(text) -%}
 {%- if text in ('Caducado', 'Caducada', 'Caducado: no vigente') -%}<span class="val stale">{{ icon('hourglass') }}{{ text }}</span>
-{%- elif text in ('No publicada', 'No publicado') -%}<span class="val unpub">{{ icon('minus') }}{{ text }}</span>
+{%- elif text in ('No publicada', 'No publicado', 'No disponible (fuente bloqueada)') -%}<span class="val unpub">{{ icon('minus') }}{{ text }}</span>
 {%- elif text in ('Desconocido', 'Desconocida') -%}<span class="val unk">{{ icon('help') }}{{ text }}</span>
 {%- else -%}{{ text }}{%- endif -%}
 {%- endmacro %}

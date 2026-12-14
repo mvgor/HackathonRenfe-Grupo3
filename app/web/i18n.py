@@ -185,7 +185,8 @@ def _fmt_value(key: str, value: Any) -> str:
     return str(value)
 
 
-def fact_rows(facts: dict[str, Any], now: datetime | None) -> list[dict[str, Any]]:
+def fact_rows(facts: dict[str, Any], now: datetime | None,
+              track_blocked: bool = False) -> list[dict[str, Any]]:
     """Una fila por hecho del snapshot, con etiqueta, valor, tipo, fuente, calidad y antigüedad."""
     rows = []
     for key in FACT_KEYS:
@@ -194,11 +195,14 @@ def fact_rows(facts: dict[str, Any], now: datetime | None) -> list[dict[str, Any
         value = f.get("value")
         stale = quality == "STALE"
         last = f.get("last_known_value")
+        text = "Caducado: no vigente" if stale else _fmt_value(key, value)
+        if track_blocked and key.endswith("track") and value is None and not stale:
+            text = "No disponible (fuente bloqueada)"
         rows.append(
             {
                 "key": key,
                 "label": FACT_LABELS_ES.get(key, key),
-                "text": "Caducado: no vigente" if stale else _fmt_value(key, value),
+                "text": text,
                 "unknown": value is None and not stale,
                 "stale": stale,
                 "last_known": _fmt_value(key, last) if stale and last is not None else None,
@@ -208,7 +212,7 @@ def fact_rows(facts: dict[str, Any], now: datetime | None) -> list[dict[str, Any
                 "quality_raw": quality,
                 "age": ago(f.get("observed_at"), now) if f.get("observed_at") else "Sin observación",
                 "conflicting": f.get("conflicting") or [],
-                "note": "Posición del tren; no es la ubicación del viajero." if key == "train_position" else None,
+                "note": "Posición del tren; no es la ubicación del viajero." if key == "train_position" else f.get("note"),
             }
         )
     return rows

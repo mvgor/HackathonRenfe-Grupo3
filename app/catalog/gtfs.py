@@ -97,16 +97,26 @@ def _read_source(source: Path) -> dict[str, bytes]:
 def _rows(files: dict[str, bytes], name: str, cols: list[str]) -> list[dict[str, str]]:
     if name not in files:
         return []
-    text = files[name].decode("utf-8-sig")
-    reader = csv.DictReader(io.StringIO(text, newline=""))
-    header = [h.strip() for h in (reader.fieldnames or [])]
-    reader.fieldnames = header
+    raw = files[name]
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # El GTFS real de Renfe mezcla nombres en cp1252/latin-1.
+        text = raw.decode("cp1252", errors="replace")
+    reader = csv.reader(io.StringIO(text, newline=""))
+    header = [h.strip().lstrip("\ufeff") for h in next(reader, [])]
     missing = [c for c in cols if c not in header]
     if missing:
         raise GtfsError(f"{name}: faltan columnas {missing}")
+    n = len(header)
     out = []
     for r in reader:
-        out.append({k: (v or "").strip() for k, v in r.items() if k is not None})
+        if not r or (len(r) == 1 and not r[0].strip()):
+            continue
+        vals = [v.strip() for v in r[:n]]
+        if len(vals) < n:
+            vals += [""] * (n - len(vals))
+        out.append(dict(zip(header, vals, strict=True)))
     return out
 
 
@@ -171,13 +181,21 @@ def _parse(files: dict[str, bytes]) -> dict:
     for tid, lst in seqs.items():
         if len(set(lst)) != len(lst):
             raise GtfsError(f"trip {tid}: stop_sequence duplicada")
+    # Llegadas decrecientes = viaje inconsistente: se descarta ese viaje (el GTFS real trae
+    # alguna errata de salida, p. ej. llegada 18:57 / salida 19:59), no el feed entero.
     last: dict[str, int | None] = {}
+    bad: set[str] = set()
     for tid, seq, _s, arr, dep in sorted(st_rows, key=lambda x: (x[0], x[1])):
         prev = last.get(tid)
         if prev is not None and arr is not None and arr < prev:
-            raise GtfsError(f"trip {tid}: horas decrecientes")
-        if dep is not None:
-            last[tid] = dep
+            bad.add(tid)
+        if arr is not None:
+            last[tid] = arr
+    if bad:
+        if len(bad) > max(10, len(trips) // 20):
+            raise GtfsError(f"Demasiados viajes con horas decrecientes ({len(bad)})")
+        trips = [t for t in trips if t["trip_id"] not in bad]
+        st_rows = [r for r in st_rows if r[0] not in bad]
     if not st_rows:
         raise GtfsError("stop_times.txt vacío")
     for c in cal:
@@ -187,6 +205,7 @@ def _parse(files: dict[str, bytes]) -> dict:
     return {
         "tz": tz, "stops": stops, "trips": trips, "st_rows": st_rows,
         "cal": cal, "cdates": cdates, "routes": {r["route_id"]: r for r in routes},
+        "skipped_trips": sorted(bad),
     }
 
 
@@ -214,54 +233,51 @@ def import_gtfs(session: Session, source: Path, *, clock) -> GtfsImport:
                 counts={
                     "stops": len(data["stops"]), "trips": len(data["trips"]),
                     "stop_times": len(data["st_rows"]),
+                    "skipped_trips": data["skipped_trips"][:50],
                 },
             )
             session.add(imp)
             session.flush()
             iid = imp.id
-            session.add_all(
-                GtfsStop(
-                    import_id=iid, stop_id=s["stop_id"], name=s["stop_name"],
-                    lat=float(s["stop_lat"]) if s.get("stop_lat") else None,
-                    lon=float(s["stop_lon"]) if s.get("stop_lon") else None,
-                )
+            # Inserción masiva (executemany): el GTFS real tiene ~55 000 stop_times.
+            def _bulk(model, rows):
+                if rows:
+                    session.execute(sa.insert(model), rows)
+
+            _bulk(GtfsStop, [
+                {"import_id": iid, "stop_id": s["stop_id"], "name": s["stop_name"],
+                 "lat": float(s["stop_lat"]) if s.get("stop_lat") else None,
+                 "lon": float(s["stop_lon"]) if s.get("stop_lon") else None}
                 for s in data["stops"]
-            )
-            session.add_all(
-                GtfsTrip(
-                    import_id=iid, trip_id=t["trip_id"], route_id=t["route_id"],
-                    service_id=t["service_id"],
-                    trip_short_name=t.get("trip_short_name") or None,
-                    trip_headsign=t.get("trip_headsign") or None,
-                    route_short_name=data["routes"][t["route_id"]].get("route_short_name") or None,
-                )
+            ])
+            _bulk(GtfsTrip, [
+                {"import_id": iid, "trip_id": t["trip_id"], "route_id": t["route_id"],
+                 "service_id": t["service_id"],
+                 "trip_short_name": t.get("trip_short_name") or None,
+                 "trip_headsign": t.get("trip_headsign") or None,
+                 "route_short_name": data["routes"][t["route_id"]].get("route_short_name")
+                 or None}
                 for t in data["trips"]
-            )
-            session.add_all(
-                GtfsStopTime(
-                    import_id=iid, trip_id=tid, stop_sequence=seq, stop_id=sid,
-                    arrival_secs=arr, departure_secs=dep,
-                )
+            ])
+            _bulk(GtfsStopTime, [
+                {"import_id": iid, "trip_id": tid, "stop_sequence": seq, "stop_id": sid,
+                 "arrival_secs": arr, "departure_secs": dep}
                 for tid, seq, sid, arr, dep in data["st_rows"]
-            )
-            session.add_all(
-                GtfsCalendar(
-                    import_id=iid, service_id=c["service_id"],
-                    weekdays="".join(
-                        c[k] for k in ("monday", "tuesday", "wednesday", "thursday",
-                                       "friday", "saturday", "sunday")
-                    ),
-                    start_date=_parse_date(c["start_date"]), end_date=_parse_date(c["end_date"]),
-                )
+            ])
+            _bulk(GtfsCalendar, [
+                {"import_id": iid, "service_id": c["service_id"],
+                 "weekdays": "".join(c[k] for k in ("monday", "tuesday", "wednesday",
+                                                    "thursday", "friday", "saturday",
+                                                    "sunday")),
+                 "start_date": _parse_date(c["start_date"]),
+                 "end_date": _parse_date(c["end_date"])}
                 for c in data["cal"]
-            )
-            session.add_all(
-                GtfsCalendarDate(
-                    import_id=iid, service_id=c["service_id"], date=_parse_date(c["date"]),
-                    exception_type=int(c["exception_type"]),
-                )
+            ])
+            _bulk(GtfsCalendarDate, [
+                {"import_id": iid, "service_id": c["service_id"], "date": _parse_date(c["date"]),
+                 "exception_type": int(c["exception_type"])}
                 for c in data["cdates"]
-            )
+            ])
             session.flush()
             session.execute(
                 sa.update(GtfsImport)

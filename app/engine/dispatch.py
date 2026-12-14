@@ -33,10 +33,29 @@ from app.domain.enums import (
     Priority,
     TravelerProgress,
 )
-from app.domain.facts import ALERTS_KEY, FACT_KEYS, empty_snapshot_facts, seat_spoken_es
+from app.domain.facts import (
+    ALERTS_KEY,
+    FACT_KEYS,
+    NEXT_STOPS_KEY,
+    empty_snapshot_facts,
+    seat_spoken_es,
+)
 from app.engine.common import as_uuid, iso
 
 RESTRICTIONS = ["DO_NOT_INVENT_TRACK", "DO_NOT_CONFIRM_ASSISTANCE", "NO_REAL_CALLS"]
+#: Claves funcionales de accessibility_preferences que se entregan al agente.
+NEED_KEYS = ("technical_aid", "guide_dog", "reduced_mobility", "hearing_difficulty",
+             "travels_alone", "luggage")
+
+
+def accessibility_needs(t, j) -> dict[str, Any]:
+    """Necesidades funcionales del viajero; ausente = None (desconocido), nunca False."""
+    prefs = t.accessibility_preferences or {}
+    out: dict[str, Any] = {k: prefs.get(k) for k in NEED_KEYS}
+    out["assistance_requested_origin"] = j.assistance_origin.value if j.assistance_origin else None
+    out["assistance_requested_destination"] = (
+        j.assistance_destination.value if j.assistance_destination else None)
+    return out
 REMINDER_TYPES = (EventType.DEPARTURE_APPROACHING, EventType.DESTINATION_APPROACHING)
 TRACK_TYPES = (EventType.PLATFORM_ASSIGNED, EventType.PLATFORM_CHANGED)
 
@@ -92,6 +111,14 @@ def build_agent_context(session, journey_id, *, clock, settings, event=None) -> 
         j.assistance_destination.value if j.assistance_destination else None)
     journey["accessibility_coverage"] = Coverage(
         snap.accessibility_coverage if snap else Coverage.PARTIAL).value
+    from app.engine.project import current_temporal_state
+    from app.engine.status import sources_status
+
+    journey["temporal_state"] = current_temporal_state(session, j, clock.now(), settings)
+    journey["next_stops"] = facts.get(NEXT_STOPS_KEY) or []
+    sources = {s["source"]: {"status": s["status"], "last_ok_at": s["last_ok_at"],
+                             "last_fetch_at": s["last_fetch_at"], "error": s["error"]}
+               for s in sources_status(session, clock=clock, settings=settings)}
     ctx: dict[str, Any] = {
         "schema_version": "agent-context.v1",
         "mode": settings.mode.value,
@@ -103,7 +130,9 @@ def build_agent_context(session, journey_id, *, clock, settings, event=None) -> 
             "first_name": t.first_name, "language": t.preferred_language,
             "speech": dict(t.speech_preferences or {}),
             "accessibility": dict(t.accessibility_preferences or {}),
+            "accessibility_needs": accessibility_needs(t, j),
         },
+        "sources": sources,
         "journey": journey,
         "event": None,
         "restrictions": list(RESTRICTIONS),

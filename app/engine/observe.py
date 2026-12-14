@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
 
 from app.db.models import (
     Journey,
+    JourneySnapshot,
     Observation,
     ServiceInstance,
     ServiceInstanceStop,
@@ -17,19 +18,26 @@ from app.db.models import (
     StationIdentifier,
 )
 from app.domain.contracts import FetchResult, NormalizedObservation, SourceScope
+from app.demo.constants import TZ
 from app.domain.enums import (
     Direction,
     FetchStatus,
     IdNamespace,
     Lifecycle,
+    Mode,
     ObsField,
     SourceId,
 )
-from app.engine.common import canon, iso, sha, ttl_for_field
+from app.engine.common import canon, iso, parse_iso, sha, ttl_for_field
 
 ACTIVE = (Lifecycle.MONITORING, Lifecycle.TRAIN_EN_ROUTE)
 OK_STATUSES = (FetchStatus.OK, FetchStatus.EMPTY_VALID)
 TRACK_WINDOW = timedelta(minutes=30)
+#: Ventana de monitorización en LIVE: 24 h antes de la salida .. 30 min tras la llegada vigente.
+WINDOW_BEFORE = timedelta(hours=24)
+WINDOW_AFTER = timedelta(minutes=30)
+#: Un servicio de ayer sigue "en curso" hasta 3 h después de su última hora programada.
+OVERNIGHT_GRACE = timedelta(hours=3)
 
 
 def active_journeys(session) -> list[Journey]:
@@ -37,6 +45,32 @@ def active_journeys(session) -> list[Journey]:
         Journey.lifecycle.in_(ACTIVE), Journey.service_instance_id.is_not(None)
     )
     return list(session.scalars(stmt).all())
+
+
+def monitoring_window(session, j: Journey) -> tuple[datetime, datetime] | None:
+    """(inicio, fin) de la monitorización de un viaje emparejado; None si no hay horario."""
+    if j.service_instance_id is None:
+        return None
+    rows = {s.stop_sequence: s for s in session.scalars(select(ServiceInstanceStop).where(
+        ServiceInstanceStop.service_instance_id == j.service_instance_id))}
+    o, d = rows.get(j.origin_stop_sequence), rows.get(j.destination_stop_sequence)
+    if o is None or d is None:
+        return None
+    dep = o.scheduled_departure_at or o.scheduled_arrival_at
+    arr = d.scheduled_arrival_at or d.scheduled_departure_at
+    if dep is None or arr is None:
+        return None
+    snap = session.get(JourneySnapshot, j.current_snapshot_id) if j.current_snapshot_id else None
+    est = parse_iso(((snap.facts or {}).get("estimated_arrival_at") or {}).get("value")) \
+        if snap else None
+    if est is not None and est > arr:
+        arr = est
+    return dep - WINDOW_BEFORE, arr + WINDOW_AFTER
+
+
+def in_window(session, j: Journey, now: datetime) -> bool:
+    w = monitoring_window(session, j)
+    return w is not None and w[0] <= now <= w[1]
 
 
 def scope_key(o: NormalizedObservation) -> str:
@@ -56,8 +90,9 @@ def scope_key(o: NormalizedObservation) -> str:
 class Resolver:
     """Resolución conservadora de RailRef a instancia de servicio / estación."""
 
-    def __init__(self, session) -> None:
+    def __init__(self, session, now: datetime | None = None) -> None:
         self.session = session
+        self.now = now
         rows = session.execute(
             select(StationIdentifier.namespace, StationIdentifier.external_id,
                    StationIdentifier.station_id)
@@ -73,7 +108,29 @@ class Resolver:
                        ServiceInstance.service_date)
             ).all()
         }
+        # Renfe publica tripId sin startDate y con variantes: índice trip_id (o alias) -> SI.
+        self.by_trip: dict[str, list[tuple]] = {}
+        for i, t, d, aliases in session.execute(
+            select(ServiceInstance.id, ServiceInstance.gtfs_trip_id,
+                   ServiceInstance.service_date, ServiceInstance.alias_trip_ids)
+        ).all():
+            for tid in {t, *(aliases or [])}:
+                self.by_trip.setdefault(tid, []).append((d, i))
+                self.si.setdefault((tid, d), i)
+        self.last_sched: dict[Any, datetime] = {}
+        for i, arr, dep in session.execute(
+            select(ServiceInstanceStop.service_instance_id,
+                   ServiceInstanceStop.scheduled_arrival_at,
+                   ServiceInstanceStop.scheduled_departure_at)
+        ).all():
+            t = arr or dep
+            if t is not None and (i not in self.last_sched or t > self.last_sched[i]):
+                self.last_sched[i] = t
+        self._stops: dict[Any, dict[str, int]] = {}
         self._track: dict[tuple, uuid.UUID | None] = {}
+        #: Filtro LIVE: solo se guardan observaciones de trenes/estaciones monitorizados.
+        self.relevant_trips: set[str] | None = None
+        self.relevant_stations: set | None = None
 
     def station_of(self, ns: IdNamespace, ext: str | None):
         return self.station.get((ns, ext)) if ext else None
@@ -81,7 +138,45 @@ class Resolver:
     def si_of(self, ref):
         if ref.trip_id and ref.start_date:
             return self.si.get((ref.trip_id, ref.start_date))
+        if ref.trip_id and self.now is not None:
+            today = self.now.astimezone(TZ).date()
+            hits = set()
+            for d, i in self.by_trip.get(ref.trip_id, []):
+                if d == today:
+                    hits.add(i)
+                elif d == today - timedelta(days=1):
+                    last = self.last_sched.get(i)
+                    if last is not None and _aware(last) + OVERNIGHT_GRACE >= self.now:
+                        hits.add(i)
+            return hits.pop() if len(hits) == 1 else None
         return None
+
+    def seq_of(self, si_id, stop_id: str | None) -> int | None:
+        """stop_id -> stop_sequence dentro de la instancia (primera aparición)."""
+        if si_id is None or stop_id is None:
+            return None
+        if si_id not in self._stops:
+            m: dict[str, int] = {}
+            for seq, sid in self.session.execute(
+                select(ServiceInstanceStop.stop_sequence, ServiceInstanceStop.stop_id)
+                .where(ServiceInstanceStop.service_instance_id == si_id)
+                .order_by(ServiceInstanceStop.stop_sequence)
+            ).all():
+                m.setdefault(sid, seq)
+            self._stops[si_id] = m
+        return self._stops[si_id].get(stop_id)
+
+    def relevant(self, o: NormalizedObservation) -> bool:
+        if self.relevant_trips is None:
+            return True
+        field = ObsField(o.field)
+        if field is ObsField.ALERT:
+            st = self.station_of(IdNamespace.GTFS, o.ref.stop_id) or self.station_of(
+                IdNamespace.ADIF, o.ref.station_code)
+            return st is not None and st in (self.relevant_stations or set())
+        if field is ObsField.TRACK:
+            return True
+        return bool(o.ref.trip_id) and o.ref.trip_id in self.relevant_trips
 
     def track_si(self, station_id, ref):
         if not (station_id and ref.train_number and ref.scheduled_at):
@@ -128,7 +223,9 @@ def store_batch(session, batch, fetch_id, resolver: Resolver, now, settings) -> 
     counts = {"inserted": 0, "prolonged": 0, "ignored": 0}
     if not batch.observations:
         return counts
-    keyed = [(o, scope_key(o)) for o in batch.observations]
+    keyed = [(o, scope_key(o)) for o in batch.observations if resolver.relevant(o)]
+    if not keyed:
+        return counts
     sources = {o.source for o, _ in keyed}
     existing = session.scalars(
         select(Observation).where(
@@ -143,7 +240,11 @@ def store_batch(session, batch, fetch_id, resolver: Resolver, now, settings) -> 
         idx = (SourceId(o.source), ObsField(o.field), key)
         cur = latest.get(idx)
         ts = o.source_timestamp
-        if cur and ts and cur.source_timestamp and ts < cur.source_timestamp:
+        # LIVE: el header.timestamp de posiciones de Renfe va desfasado (3600 s); no sirve
+        # para detectar replays. Se ordena por la hora de fetch (cada ciclo es posterior).
+        replay_check = not (settings.mode is Mode.LIVE
+                            and SourceId(o.source) is SourceId.RENFE_POSITIONS)
+        if replay_check and cur and ts and cur.source_timestamp and ts < cur.source_timestamp:
             counts["ignored"] += 1  # replay fuera de orden
             continue
         h = sha(canon(o.value))
@@ -153,15 +254,22 @@ def store_batch(session, batch, fetch_id, resolver: Resolver, now, settings) -> 
             cur.valid_until = valid_until
             if ts and (cur.source_timestamp is None or ts > cur.source_timestamp):
                 cur.source_timestamp = ts
+            if cur.service_instance_id is None and ObsField(o.field) is not ObsField.ALERT:
+                cur.service_instance_id, _st = resolver.resolve(o)
+                if cur.stop_sequence is None:
+                    cur.stop_sequence = resolver.seq_of(cur.service_instance_id, cur.stop_id)
             counts["prolonged"] += 1
             continue
         si_id, st_id = resolver.resolve(o)
         r = o.ref
+        stop_seq = r.stop_sequence
+        if stop_seq is None and ObsField(o.field) in (ObsField.POSITION, ObsField.STOP_TIME):
+            stop_seq = resolver.seq_of(si_id, r.stop_id)
         row = Observation(
             id=uuid.uuid4(), source=o.source, field=o.field, kind=o.kind,
             coverage=o.coverage, mode=settings.mode, trip_id=r.trip_id,
             start_date=r.start_date, train_number=r.train_number,
-            station_code=r.station_code, stop_id=r.stop_id, stop_sequence=r.stop_sequence,
+            station_code=r.station_code, stop_id=r.stop_id, stop_sequence=stop_seq,
             direction=r.direction, scheduled_at=r.scheduled_at,
             service_instance_id=si_id, station_id=st_id, scope_key=key,
             value=dict(o.value), content_hash=h, source_ref=o.source_ref,
@@ -191,9 +299,27 @@ def run_cycle(session, adapters, *, clock, settings) -> dict[str, Any]:
               "observations_prolonged": 0, "observations_ignored": 0,
               "journeys_projected": 0, "snapshots_created": 0, "events_created": 0}
     journeys = active_journeys(session)
+    live = settings.mode is Mode.LIVE
+    if live:
+        # Fuera de su ventana un viaje no se sondea ni genera eventos; su estado temporal
+        # sí se recalcula (barato, sin red).
+        inside = [j for j in journeys if in_window(session, j, now)]
+        for j in journeys:
+            if j not in inside:
+                snap, created, _ = _project(session, j.id, now, settings, events=False)
+                counts["snapshots_created"] += int(created)
+        journeys = inside
     if not journeys:
+        session.flush()
         return counts
-    resolver = Resolver(session)
+    resolver = Resolver(session, now)
+    if live:
+        resolver.relevant_trips = set()
+        resolver.relevant_stations = set()
+        for j in journeys:
+            si = j.service_instance
+            resolver.relevant_trips |= {si.gtfs_trip_id, *(si.alias_trip_ids or [])}
+            resolver.relevant_stations |= {j.origin_station_id, j.destination_station_id}
     adif_scopes: list[SourceScope] = []
     seen: set[tuple] = set()
     for j in journeys:
@@ -207,6 +333,8 @@ def run_cycle(session, adapters, *, clock, settings) -> dict[str, Any]:
     for adapter in adapters:
         src = SourceId(adapter.source_id)
         scopes = adif_scopes if src is SourceId.ADIF_STATION_BOARD else [SourceScope(src)]
+        if src is SourceId.ADIF_STATION_BOARD and live and not settings.adif_live_enabled:
+            scopes = [SourceScope(src)]  # bloqueada: un único registro por ciclo, sin red
         for scope in scopes:
             result = _fetch(adapter, scope, now)
             fetch = SourceFetch(
@@ -244,3 +372,9 @@ def run_cycle(session, adapters, *, clock, settings) -> dict[str, Any]:
         counts["events_created"] += n_events
     session.flush()
     return counts
+
+
+def _aware(dt: datetime) -> datetime:
+    from datetime import UTC
+
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)

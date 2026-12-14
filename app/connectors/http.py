@@ -9,11 +9,14 @@ from app.domain.enums import FetchStatus
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_REDIRECTS = 3
+#: User-Agent genérico, sin datos personales ni de contacto.
+USER_AGENT = "renfe-contigo-crm-beta/0.1"
+ADIF_BLOCKED_CODE = "ADIF_ACCESS_DENIED_403"
 
 
 def adif_blocked_transport(scope: SourceScope):
-    """Adif live no está autorizado en la beta."""
-    return FetchStatus.BLOCKED, None, "ADIF_NOT_AUTHORIZED", None
+    """Adif deniega el acceso automatizado (403 verificado): no se consulta ni se sortea."""
+    return FetchStatus.BLOCKED, None, ADIF_BLOCKED_CODE, 403
 
 
 def make_http_transport(url: str, allowed_hosts: set[str]):
@@ -29,7 +32,8 @@ def make_http_transport(url: str, allowed_hosts: set[str]):
                 for _ in range(MAX_REDIRECTS + 1):
                     if urlparse(cur).hostname not in allowed_hosts:
                         return FetchStatus.ERROR, None, "HOST_NOT_ALLOWED", None
-                    with client.stream("GET", cur, headers={"Accept": "application/json"}) as r:
+                    with client.stream("GET", cur, headers={"Accept": "application/json",
+                                                              "User-Agent": USER_AGENT}) as r:
                         if r.is_redirect and r.headers.get("location"):
                             cur = urljoin(cur, r.headers["location"])
                             continue

@@ -10,6 +10,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.domain.enums import Mode
 
 
+DEMO_DB_URL = "sqlite:///./var/demo.db"
+LIVE_DB_URL = "sqlite:///./var/live.db"
+
+
 class ConfigError(ValueError):
     """Configuración rechazada por una guarda de seguridad."""
 
@@ -19,7 +23,7 @@ class Settings(BaseSettings):
 
     app_mode: str = "demo"
     app_env: str = "development"
-    database_url: str = "sqlite:///./var/demo.db"
+    database_url: str = DEMO_DB_URL
     auth_secret: str = ""
     timezone: str = "Europe/Madrid"
 
@@ -70,6 +74,9 @@ class Settings(BaseSettings):
         # El modo demo no admite ninguna fuente live.
         if self.mode is Mode.DEMO and (self.adif_live_enabled or self.renfe_live_enabled):
             raise ConfigError("El modo demo rechaza cualquier habilitación live")
+        # Live nunca comparte base de datos con la demo.
+        if self.mode is Mode.LIVE and self.database_url == DEMO_DB_URL:
+            self.database_url = LIVE_DB_URL
         return self
 
 

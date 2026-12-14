@@ -387,6 +387,8 @@ class ServiceInstance(Base, IdMixin, StampMixin):
     operator: Mapped[str] = mapped_column(sa.Text, default="RENFE")
     train_number: Mapped[str] = mapped_column(sa.Text)
     gtfs_trip_id: Mapped[str] = mapped_column(sa.Text)
+    #: Otros trip_id equivalentes (variantes del mismo tren con las mismas horas del viajero).
+    alias_trip_ids: Mapped[list[Any]] = mapped_column(default=list)
     import_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("gtfs_imports.id"))
 
     stops: Mapped[list[ServiceInstanceStop]] = relationship(

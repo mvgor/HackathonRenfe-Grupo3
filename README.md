@@ -20,7 +20,7 @@ python -m venv .venv
 ```
 
 Abre http://127.0.0.1:8000. En el primer arranque se crean un usuario `demo` con contraseña
-aleatoria y un token de servicio para el agente; ambos quedan en `var/demo_login.txt`
+aleatoria y un token de servicio para el agente; ambos quedan en `var/demo_login.txt` (`var/live_login.txt` en modo live)
 (carpeta ignorada por git).
 
 ## La demo en cinco minutos
@@ -53,6 +53,24 @@ de Adif sin avisos duplicados, tren en ruta, llegada y cierre del acompañamient
 API: documentación interactiva en `/docs`. El agente se autentica con
 `Authorization: Bearer <token de servicio>`.
 
+## Modo live
+
+Datos reales de Renfe (GTFS AV/LD, posiciones, horarios en tiempo real y avisos) con los
+10 viajes ficticios de `data/seed/ave_2026-12-14.json`. Base de datos propia
+(`var/live.db`), separada de la demo. Las comunicaciones siguen siendo simuladas.
+
+```bash
+cp live.env.example live.env
+uvicorn app.main:app --env-file live.env
+```
+
+Al arrancar: descarga (o reutiliza, caché de 24 h en `var/cache/gtfs.zip`) el GTFS, crea
+las estaciones, carga el seed por `ingest_booking` y lanza un sondeo cada
+`TRIP_UPDATE_POLL_SECONDS` (mín. 30 s), una petición por feed y solo si hay viajes dentro
+de su ventana (24 h antes de la salida a 30 min tras la llegada). Adif queda bloqueada
+(403): las vías se muestran como «No disponible (fuente bloqueada)».
+Cargar el seed a mano: `python -m app.seed [ruta.json]` (idempotente).
+
 ## Pruebas
 
 ```bash
@@ -66,8 +84,8 @@ Hay una prueba de humo por módulo. El guion completo se ha comprobado a mano de
 | Parte | Estado |
 |---|---|
 | Demo DEMO-01 con datos sintéticos | Funciona |
-| Fuentes reales de Renfe (posiciones, horarios, avisos) | Adaptadores escritos, sin probar contra la red |
-| Tablero real de Adif | Bloqueado: condiciones de uso sin verificar |
+| Fuentes reales de Renfe (GTFS, posiciones, horarios, avisos) | Modo live activo y probado contra la red |
+| Tablero real de Adif | Bloqueado: Adif deniega el acceso automatizado (403) |
 | Llamadas reales (TALKINGbits) | Fuera de la beta; el backend las rechaza |
 
 ## Marca

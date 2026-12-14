@@ -45,7 +45,19 @@ async def lifespan(_app: FastAPI):
             if session.get(AppState, DEMO_CLOCK_KEY) is None:
                 DemoClock(session).set(DEMO_START)
                 session.commit()
-    yield
+    poller = None
+    if settings.mode is Mode.LIVE and settings.renfe_live_enabled:
+        import anyio
+
+        from app.live import start_live
+
+        # Catálogo real + seed + primer ciclo, fuera del bucle de eventos; luego el hilo.
+        poller = await anyio.to_thread.run_sync(start_live, session_factory(), settings)
+    try:
+        yield
+    finally:
+        if poller is not None:
+            poller.stop()
 
 
 app = FastAPI(title="Renfe Contigo · CRM beta", version="0.1.0", lifespan=lifespan)

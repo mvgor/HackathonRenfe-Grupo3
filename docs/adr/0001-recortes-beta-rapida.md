@@ -20,9 +20,11 @@ Se construye solo el camino de la demo. Desviaciones respecto al SDD:
 | Adaptadores asíncronos | Adaptadores síncronos | Sencillez |
 | Jinja2 + HTMX | Jinja2 + CSS y JS propios | Sin dependencias de CDN |
 | RBAC completo y rotación de tokens | Usuario demo y token de servicio generados al arrancar | Suficiente para la demo |
-| Adif A01–A03 real | Solo fixture sintético; gate live **BLOCKED** | Condiciones de uso sin verificar |
-| Renfe R02–R04 real | Adaptadores HTTP escritos, **NOT RUN** | No se ha hecho smoke contra las fuentes |
-| R01 GTFS real, R05/R06 | Import GTFS validado con fixture sintético | Descarga real no verificada |
+| Adif A01–A03 real | Solo fixture sintético; live **BLOCKED** (`ADIF_ACCESS_DENIED_403`) | Adif devuelve 403 a peticiones automatizadas (14/12/2026); no se sortea. Vías = «No disponible» |
+| Renfe R02–R04 real | Modo live **activo y probado** (posiciones, trip updates, avisos) | Smoke real 14/12/2026; sin `startDate`: el día se resuelve con el horario |
+| R01 GTFS real, R05/R06 | Import del GTFS real AV/LD (caché 24 h, cp1252, inserción masiva) | Verificado con el ZIP real |
+| Proceso `worker` | Hilo de sondeo dentro del proceso web en LIVE | Sin infraestructura extra |
+| Matching estricto por trip_id | Variantes del mismo tren con mismas horas = MATCHED con `alias_trip_ids` | Renfe publica varias variantes activas del mismo número |
 | 30 pruebas + NFR | Una prueba de humo por módulo y el guion DEMO-01 | Tiempo |
 | PR pequeños, issue y documento por checkpoint | Commits en `main` | Decisión del equipo |
 | Docker Compose, DEMO-02 y DEMO-03 | Fuera | Tiempo |

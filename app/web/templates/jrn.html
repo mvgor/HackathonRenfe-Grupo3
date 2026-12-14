@@ -28,10 +28,11 @@
     <div class="stat"><span class="lbl">Retraso en salida</span>
       <span class="big {{ dcls }}">{% if dcls == 'stale' %}{{ m.icon('hourglass') }}{% elif dcls == 'unk' %}{{ m.icon('help') }}{% elif dcls == 'late' %}{{ m.icon('alert') }}{% else %}{{ m.icon('check') }}{% endif %}{{ dt }}</span></div>
     {% for lbl, tv in (('Vía origen', summary.departure_track_text), ('Vía destino', summary.arrival_track_text)) %}
-    {% set tc = 'stale' if tv == 'Caducada' else ('unpub' if tv == 'No publicada' else ('unk' if tv == '—' else '')) %}
+    {% set tc = 'stale' if tv == 'Caducada' else ('unpub' if tv in ('No publicada', 'No disponible (fuente bloqueada)') else ('unk' if tv == '—' else '')) %}
     <div class="stat"><span class="lbl">{{ lbl }}</span>
       <span class="big {{ tc }}">{% if tc == 'stale' %}{{ m.icon('hourglass') }}{% elif tc == 'unpub' %}{{ m.icon('minus') }}{% elif tc == 'unk' %}{{ m.icon('help') }}{% endif %}{{ 'Sin datos' if tv == '—' else tv }}</span></div>
     {% endfor %}
+    <div class="stat"><span class="lbl">Estado temporal</span><span class="big sm">{{ m.temporal(summary.temporal) }}</span></div>
     <div class="stat"><span class="lbl">Viajero</span><span class="big sm">{{ m.icon('user') }}<a href="/viajeros/{{ j.traveler_id }}">{{ j.traveler.full_name }}</a></span></div>
   </div>
 </article>
@@ -76,6 +77,21 @@
 {% if can_write and (ambiguous or not j.service_instance_id) %}<form method="post" action="/viajes/{{ j.id }}/matching" class="actions">{{ m.csrf_field() }}<button class="btn secondary" type="submit">{{ m.icon('reset') }}Reintentar matching</button></form>{% endif %}
 </section>
 </div>
+
+<section class="card" id="necesidades" aria-labelledby="h-n"><h2 id="h-n">{{ m.icon('access') }}Necesidades de accesibilidad</h2>
+{{ m.needs_block(needs) }}
+<p class="muted small">Declaradas en la reserva. La asistencia solicitada no implica confirmación.</p>
+</section>
+
+<section class="card" id="paradas" aria-labelledby="h-p"><h2 id="h-p">{{ m.icon('pin') }}Próximas paradas</h2>
+{% if next_stops %}<div class="scroll"><table><caption class="sr">Próximas paradas del tren</caption><thead><tr><th scope="col">Parada</th><th scope="col">Programada</th><th scope="col">Estimada</th></tr></thead><tbody>
+{% for s in next_stops %}<tr><th scope="row">{{ s.name }}{% if s.is_traveler_origin %} <span class="tag">Origen del viajero</span>{% endif %}{% if s.is_traveler_destination %} <span class="tag">Destino del viajero</span>{% endif %}</th>
+<td class="time">{{ s.scheduled_at|hm }} <span class="tag src">Horario</span></td>
+<td class="time">{% if s.estimated_at %}{{ s.estimated_at|hm }} <span class="tag">Estimada</span><br><span class="note">{{ s.estimated_note }}</span>{% else %}<span class="val unk">{{ m.icon('help') }}Desconocida</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">Calculadas a partir de la posición del tren (no es la ubicación del viajero).</p>
+{% else %}{{ m.empty('Sin posición vigente del tren: no se pueden calcular las próximas paradas.', 'pin') }}{% endif %}
+</section>
 
 <section class="card" id="accesibilidad" aria-labelledby="h-a"><h2 id="h-a">{{ m.icon('access') }}Estaciones y accesibilidad</h2>
 <p>Cobertura: <strong>{{ (snap.accessibility_coverage|es('coverage')) if snap else 'Parcial' }}</strong><br><span class="muted small">Los avisos publicados no cubren todas las instalaciones.</span></p>

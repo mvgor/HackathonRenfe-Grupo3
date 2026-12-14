@@ -9,14 +9,14 @@
   <button class="btn" type="submit">{{ m.icon('search') }}Filtrar</button>
 </form>
 {% if items %}
-<div class="scroll"><table><caption class="sr">Lista de viajes</caption><thead><tr><th scope="col">Tren</th><th scope="col">Viajero</th><th scope="col">Fecha</th><th scope="col">Origen → destino</th><th scope="col">Contratada</th><th scope="col">Estimada</th><th scope="col">Retraso</th><th scope="col">Vía origen</th><th scope="col">Vía destino</th><th scope="col">Estado</th><th scope="col">Matching</th></tr></thead><tbody>
+<div class="scroll"><table><caption class="sr">Lista de viajes</caption><thead><tr><th scope="col">Tren</th><th scope="col">Viajero</th><th scope="col">Fecha</th><th scope="col">Origen → destino</th><th scope="col">Contratada</th><th scope="col">Estimada</th><th scope="col">Retraso</th><th scope="col">Vía origen</th><th scope="col">Vía destino</th><th scope="col">Estado</th><th scope="col">Estado temporal</th><th scope="col">Matching</th></tr></thead><tbody>
 {% for j, s in items %}<tr>
 <th scope="row" class="nowrap"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th>
 <td>{{ j.traveler.full_name }}</td><td class="nowrap">{{ j.booked_departure_at|local('%d/%m/%Y') }}</td>
 <td>{{ j.origin_station.name }} → {{ j.destination_station.name }}</td>
 <td class="time">{{ j.booked_departure_at|hm }}</td><td class="nowrap">{% if s.estimated_departure_at %}{{ s.estimated_departure_at|hm }}{% elif s.has_snapshot %}{{ m.val('Desconocida') }}{% else %}—{% endif %}</td>
 <td class="nowrap">{{ m.val(s.delay_text) }}</td><td class="nowrap">{{ m.val(s.departure_track_text) }}</td><td class="nowrap">{{ m.val(s.arrival_track_text) }}</td>
-<td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td><td>{{ m.badge(j.match_status, 'match') }}</td></tr>{% endfor %}
+<td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td><td>{{ m.temporal(s.temporal) }}</td><td>{{ m.badge(j.match_status, 'match') }}</td></tr>{% endfor %}
 </tbody></table></div>
 {{ m.pager(pg, more, prev_qs, next_qs) }}
 {% else %}{{ m.empty('No hay viajes con esos filtros. Prueba a quitar alguno o importa una reserva.', 'train') }}{% endif %}

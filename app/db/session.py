@@ -40,6 +40,13 @@ def make_engine(url: str) -> Engine:
 def init_db(engine: Engine) -> None:
     """Crea el esquema. La beta rápida no usa Alembic (ver ADR-0002)."""
     Base.metadata.create_all(engine)
+    # Columna añadida tras la primera beta: se añade a bases ya existentes sin Alembic.
+    from sqlalchemy import inspect, text
+
+    cols = {c["name"] for c in inspect(engine).get_columns("service_instances")}
+    if "alias_trip_ids" not in cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE service_instances ADD COLUMN alias_trip_ids JSON"))
 
 
 def get_engine() -> Engine:

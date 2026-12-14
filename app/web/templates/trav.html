@@ -27,6 +27,9 @@
 {% if can_write %}<p class="muted">Permiso de contacto actual: {{ m.badge(t.contact_permission, 'perm') }}. Teléfono visible solo para administradores y operadores.</p>{% endif %}
 </section>
 
+<section class="card" aria-labelledby="h-n"><h2 id="h-n">{{ m.icon('access') }}Necesidades de accesibilidad</h2>
+{{ m.needs_block(needs) }}</section>
+
 <section class="card" aria-labelledby="h-v"><h2 id="h-v">{{ m.icon('train') }}Historial de viajes</h2>
 {% if journeys %}<div class="scroll"><table><caption class="sr">Historial de viajes</caption><thead><tr><th scope="col">Tren</th><th scope="col">Fecha</th><th scope="col">Ruta</th><th scope="col">Estado</th></tr></thead><tbody>
 {% for j in journeys %}<tr><th scope="row"><a href="/viajes/{{ j.id }}">{{ j.train_type }} {{ j.train_number }}</a></th><td>{{ j.booked_departure_at|local }}</td><td>{{ j.origin_station.name }} → {{ j.destination_station.name }}</td><td>{{ m.badge(j.lifecycle, 'lifecycle') }}</td></tr>{% endfor %}</tbody></table></div>

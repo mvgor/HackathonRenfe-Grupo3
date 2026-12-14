@@ -41,10 +41,11 @@ input:focus-visible,button:focus-visible{outline:3px solid #FFB000;outline-offse
 <h1>Contigo · CRM</h1><p style="margin:0">Acceso a la demo de solo lectura</p>
 <p class="pista">Usuario: <strong>demo</strong> · Contraseña: <strong>demo</strong></p>
 <form id="f" autocomplete="off">
-<label for="u">Usuario</label><input id="u" value="demo">
-<label for="p">Contraseña</label><input id="p" type="password" value="demo">
+<label for="u">Usuario</label><input id="u" value="demo" autocomplete="off" autocapitalize="none">
+<label for="p">Contraseña</label><input id="p" type="text" value="demo" autocomplete="off" autocapitalize="none">
 <button type="submit">Entrar</button><p class="error" id="e" role="alert"></p>
 </form>
+<p style="margin:4px 0 12px"><a href="index.html" style="font-weight:700;color:#5B064B">Entrar directamente en la demo</a></p>
 <p style="font-size:14px;margin:8px 0 0"><a href="../index.html">Volver a la portada</a></p>
 </div></main>
 <script>
